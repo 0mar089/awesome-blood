@@ -27,3 +27,7 @@ You can add your own project. Say so in the pull request.
 `scripts/check.sh` compiles other people's code. Run it in a container.
 
 We remove projects that disappear, change purpose or turn out to be unsafe.
+
+## The weekly check
+
+Every Monday [a workflow](.github/workflows/weekly.yml) runs `scripts/check.sh` with the newest Blood release. If a result or the release changed, it opens a pull request from the `weekly-check` branch. The branch is rewritten each time, so don't add commits to it. A maintainer decides whether to merge.

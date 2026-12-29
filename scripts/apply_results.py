@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Put the output of check.sh into projects.tsv and checked.json when it says something new.
+
+Usage: apply_results.py RESULTS VERSION DATE
+Prints a summary for a pull request, or nothing if no result changed and the Blood version is the same.
+The results come from a job that compiled other people's code, so every value is checked before use.
+"""
+import datetime
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FOUND = {"pass", "update", "older"}
+NO_ANSWER = {"timed-out", "update-failed", "clone-failed", "no-such-package"}
+WORDS = {"pass": "✅ passes", "update": "🔧 passes after a package update", "older": "🕰️ doesn't pass", "untested": "➖ not checked"}
+
+
+def main():
+    source, version, date = sys.argv[1:]
+    datetime.date.fromisoformat(date)
+    if not re.fullmatch(r"\d{1,4}\.\d{1,4}\.\d{1,4}", version):
+        sys.exit("bad Blood version")
+    table = ROOT / "projects.tsv"
+    lines = [line.split("\t") for line in table.read_text(encoding="utf-8").splitlines()]
+    expected = {r[1] for r in lines[1:] if r[2] != "-"}
+    results = {}
+    for line in Path(source).read_text(encoding="utf-8").splitlines():
+        match = re.fullmatch(r"([\w.-]+/[\w.-]+) ([0-9a-f]{12}|-) ([a-z-]+)", line)
+        if not match or match[1] not in expected or match[1] in results or match[3] not in FOUND | NO_ANSWER:
+            sys.exit(f"unexpected result line: {line[:120]!r}")
+        if match[3] in FOUND and match[2] == "-":
+            sys.exit(f"result without a commit: {match[1]}")
+        results[match[1]] = match[2], match[3]
+    if set(results) != expected:
+        sys.exit(f"no result for: {', '.join(sorted(expected - set(results)))}")
+    silent = {repo: status for repo, (_, status) in results.items() if status in NO_ANSWER}
+    if len(silent) * 4 > len(expected):
+        sys.exit(f"{len(silent)} of {len(expected)} projects gave no answer, so this looks like a problem with the run")
+
+    changes = []
+    for r in lines[1:]:
+        commit, status = results.get(r[1], (None, None))
+        if status in FOUND:
+            if status != r[3]:
+                changes.append(f"| [{r[1]}](https://github.com/{r[1]}) | {WORDS[r[3]]} | {WORDS[status]} |")
+            r[3], r[4] = status, commit
+    info = ROOT / "checked.json"
+    before = json.loads(info.read_text(encoding="utf-8"))["blood"]
+    if not changes and version == before:
+        return
+    table.write_text("".join("\t".join(r) + "\n" for r in lines), encoding="utf-8")
+    info.write_text(json.dumps({"blood": version, "date": date}) + "\n", encoding="utf-8")
+
+    print(f"Checked {len(expected)} projects with Blood {version} on Linux on {date}.")
+    if version != before:
+        print(f"The list was last checked with Blood {before}.")
+    print("\n| Project | Before | Now |\n| --- | --- | --- |\n" + "\n".join(changes) if changes else "\nNo project's result changed.")
+    if silent:
+        print("\nNo answer this time, so the old result stays:\n")
+        print("\n".join(f"- {repo}: {status.replace('-', ' ')}" for repo, status in sorted(silent.items())))
+    print("\nThis checks types and ownership only. Before merging, look at any project that stopped passing.")
+
+
+if __name__ == "__main__":
+    main()

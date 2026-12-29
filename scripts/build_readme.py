@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Write the project tables in README.md from projects.tsv. --check fails if they differ or a row is malformed."""
+"""Write the results in README.md from projects.tsv and checked.json. --check fails if they differ or a row is malformed."""
 import csv
+import datetime
+import json
 import re
 import sys
 from pathlib import Path
@@ -8,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MARKS = {"pass": "✅", "update": "🔧", "older": "🕰️", "untested": "➖", "other": "➖"}
 START, END = "<!-- projects:start -->\n", "<!-- projects:end -->"
+CHECKED = "<!-- checked:start -->\n", "<!-- checked:end -->"
 
 
 def rows():
@@ -37,11 +40,23 @@ def tables(items):
     return text
 
 
+def checked():
+    info = json.loads((ROOT / "checked.json").read_text(encoding="utf-8"))
+    day = datetime.date.fromisoformat(info["date"])
+    if not re.fullmatch(r"\d+\.\d+\.\d+", info["blood"]):
+        sys.exit("checked.json: bad Blood version")
+    return f"**Results from {day.day} {day:%B %Y}, with Blood {info['blood']} on Linux.**\n"
+
+
+def put(text, marks, body):
+    head, rest = text.split(marks[0])
+    return head + marks[0] + body + marks[1] + rest.split(marks[1])[1]
+
+
 def main():
     path = ROOT / "README.md"
     old = path.read_text(encoding="utf-8")
-    head, rest = old.split(START)
-    new = head + START + "\n" + tables(rows()) + END + rest.split(END)[1]
+    new = put(put(old, CHECKED, checked()), (START, END), "\n" + tables(rows()))
     if "--check" in sys.argv[1:]:
         if new != old:
             sys.exit("README.md is out of date: run python3 scripts/build_readme.py")

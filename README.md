@@ -4,13 +4,17 @@
 
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
-**Last checked 29 December 2026 with Blood 0.0.26 on Linux.**
+<!-- checked:start -->
+**Results from 29 December 2026, with Blood 0.0.26 on Linux.**
+<!-- checked:end -->
+
+A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again and opens a pull request when a result changes or Blood has a new release.
 
 | | Meaning |
 | :-: | --- |
 | ✅ | Passes `blood check` as published |
 | 🔧 | Passes after `blood pkg update`, which moves the project to this release's packages |
-| 🕰️ | Doesn't pass on 0.0.26 on Linux. It may be fine on the release or system it was written for, so check its README |
+| 🕰️ | Doesn't pass on this release on Linux. It may be fine on the release or system it was written for, so check its README |
 | ➖ | Not checked, or not a Blood program |
 
 `blood check` reads the code for type and ownership errors. **A ✅ doesn't mean we ran the project, reviewed its security or confirmed its claims.** In a repository with several packages, we checked the one named in [projects.tsv](projects.tsv), which also records the exact commit.

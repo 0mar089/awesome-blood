@@ -8,11 +8,16 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 echo "$(blood --version), clones in $work"
 
-check() { # 0 pass, 1 refused, 2 timed out
-    timeout "${LIMIT:-60}" blood check >"$1" 2>&1 </dev/null
-    local code=$?
-    [ "$code" = 124 ] && return 2
-    [ "$code" = 0 ]
+check() { # 0 pass, 1 refused, 2 timed out. A refusal is tried twice, in case a download failed.
+    local code
+    for _ in 1 2; do
+        timeout "${LIMIT:-60}" blood check >"$1" 2>&1 </dev/null
+        code=$?
+        [ "$code" = 0 ] && return 0
+        [ "$code" = 124 ] && return 2
+        grep -q 'run blood pkg update' "$1" && return 1
+    done
+    return 1
 }
 
 while IFS=$'\t' read -r -u 3 _ repo package _ _ _; do
@@ -31,9 +36,10 @@ while IFS=$'\t' read -r -u 3 _ repo package _ _ _; do
     elif [ $code = 2 ]; then result=timed-out
     elif grep -q 'run blood pkg update' "$dir.log"; then
         # The project pins Blood's own packages to an older release. Move the pins, then look at the code itself.
-        timeout 60 blood pkg update >/dev/null 2>&1 </dev/null
-        check "$dir.log"; code=$?
-        case $code in 0) result=update ;; 2) result=timed-out ;; *) result=older ;; esac
+        if timeout 60 blood pkg update >/dev/null 2>&1 </dev/null; then
+            check "$dir.log"; code=$?
+            case $code in 0) result=update ;; 2) result=timed-out ;; *) result=older ;; esac
+        else result=update-failed; fi
     else result=older; fi
     echo "$repo $commit $result"
     cd "$root" || exit 1
