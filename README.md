@@ -100,7 +100,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
 | 🔧 | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
 | 🔧 | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
-| 🕰️ | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
+| ✅ | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
 | 🕰️ | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
 | 🕰️ | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
 | 🕰️ | [batuin](https://github.com/minpeter/batuin) | Shell history search compatible with Atuin. |
