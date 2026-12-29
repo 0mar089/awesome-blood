@@ -75,9 +75,13 @@ class Submission(unittest.TestCase):
                    "user": {"login": "someone"}, "labels": [{"name": n} for n in self.labels]}
         elif path.startswith("users/"):
             out = {"created_at": self.account}
+        elif "/pulls?" in path:
+            out = [{"number": 7, "draft": False, "head": {"sha": self.sha}, "labels": [{"name": n} for n in self.labels]}]
+        elif "/files?" in path:
+            out = [{"filename": name} for name in self.git(self.hub, "diff", "--name-only", "main", self.sha).split()]
         elif path.endswith("comments?per_page=100"):
-            out = []
-        elif path.endswith("/comments"):
+            out = [{"id": 1, "user": {"login": "github-actions[bot]"}, "body": self.comments[-1][5:]}] if self.comments else []
+        elif path.endswith(("/comments", "/comments/1")):
             self.comments.append(args[-1])
         elif path == "repos/new/thing":
             out, code, err = (self.info, 0, "") if self.info else (None, 1, "HTTP 404")
@@ -158,6 +162,18 @@ class Submission(unittest.TestCase):
                 self.held(words, result=result)
         self.merges = False
         self.held("couldn't merge")
+
+    def test_a_pull_request_is_judged_once_for_each_commit(self):
+        self.pull(files={"README.md": "x"})
+        self.assertEqual([], submission.find())
+        self.pull(HEAD + OLD + ROW + "\n")
+        self.assertEqual([{"pr": 7, "sha": self.sha}], submission.find())
+        self.held("no answer", result="")
+        self.assertEqual([], submission.find())
+        self.pull(HEAD + OLD + ROW.replace("notes", "words") + "\n")
+        self.assertEqual([{"pr": 7, "sha": self.sha}], submission.find())
+        self.labels = ["no-auto-merge"]
+        self.assertEqual([], submission.find())
 
     def test_a_label_or_a_newer_commit_stops_it_quietly(self):
         self.pull(HEAD + OLD + ROW + "\n")

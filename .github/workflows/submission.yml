@@ -1,75 +1,111 @@
-name: Submission
-# Checks a pull request that adds one project, and merges it if every rule in scripts/submission.py passes.
+name: Submissions
+# Looks for pull requests that add one project, and merges the ones that pass every rule in scripts/submission.py.
 #
-# pull_request_target runs this file and the scripts from main, so a pull request can't change its own checks.
-# Neither job checks out the pull request. Don't add a cache here: the first job runs strangers' code.
+# It runs on a timer from main, not when a pull request opens. So a pull request can't change its own checks, nobody
+# has to approve runs for new contributors, and pull_request_target, which GitHub blocks by default, isn't needed.
+# No job checks out a pull request. Don't add a cache here: the check job runs strangers' code.
 on:
-  pull_request_target:
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+  push:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, unlabeled]
-    paths: [projects.tsv]
+    paths: [scripts/submission.py, .github/workflows/submission.yml]
 
 permissions: {}
 
 concurrency:
-  group: submission-${{ github.event.pull_request.number }}
-
-env:
-  PR: ${{ github.event.pull_request.number }}
-  SHA: ${{ github.event.pull_request.head.sha }}
+  group: submissions
 
 jobs:
-  # Compiles the suggested project, so it gets a read-only token and no secrets.
+  find:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      waiting: ${{ steps.find.outputs.waiting }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          waiting=$(python3 scripts/submission.py find)
+          echo "$waiting"
+          echo "waiting=$waiting" >> "$GITHUB_OUTPUT"
+
+  # Compiles a suggested project, so it gets a read-only token and no secrets.
   check:
+    needs: find
+    if: needs.find.outputs.waiting != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      result: ${{ steps.check.outputs.result }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.find.outputs.waiting) }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
           fetch-depth: 0
           persist-credentials: false
       - name: Read the new line
         id: inspect
         env:
           GH_TOKEN: ${{ github.token }}
+          PR: ${{ matrix.pr }}
+          SHA: ${{ matrix.sha }}
         run: python3 scripts/submission.py inspect "$PR" "$SHA"
       - name: Install the Blood release the list uses
         if: steps.inspect.outputs.repo != ''
         run: scripts/install_blood.sh "$(jq -r .blood checked.json)"
       - name: Compile check
-        id: check
         if: steps.inspect.outputs.repo != ''
         env:
           SUBMITTED: ${{ steps.inspect.outputs.repo }}
-        run: |
-          scripts/check.sh "$SUBMITTED" | tee "$RUNNER_TEMP/log"
-          echo "result=$(tail -n 1 "$RUNNER_TEMP/log")" >> "$GITHUB_OUTPUT"
+        run: scripts/check.sh "$SUBMITTED" | tee "$RUNNER_TEMP/log" && tail -n 1 "$RUNNER_TEMP/log" > "$RUNNER_TEMP/result"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.inspect.outputs.repo != ''
+        with:
+          name: result-${{ matrix.pr }}
+          path: ${{ runner.temp }}/result
+          retention-days: 3
 
-  # Never runs the project's code. It checks every rule again and treats the result as untrusted text.
+  # Never runs a project's code. It checks every rule again and treats each result as untrusted text.
   merge:
-    needs: check
-    if: ${{ !cancelled() }}
+    needs: [find, check]
+    if: ${{ !cancelled() && needs.find.result == 'success' && needs.find.outputs.waiting != '[]' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
       pull-requests: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
           fetch-depth: 0
-      - name: Merge it or say why not
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: result-*
+          path: ${{ runner.temp }}/results
+      - name: Merge each one or say why not
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ needs.check.outputs.result }}
+          WAITING: ${{ needs.find.outputs.waiting }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 scripts/submission.py finish "$PR" "$SHA"
+          failed=0
+          while read -r pr sha; do
+            file=$RUNNER_TEMP/results/result-$pr/result
+            RESULT=$(if [ -f "$file" ]; then head -c 300 "$file"; fi) python3 scripts/submission.py finish "$pr" "$sha" || failed=1
+          done < <(jq -r '.[] | "\(.pr) \(.sha)"' <<< "$WAITING")
+          exit $failed

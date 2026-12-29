@@ -21,7 +21,7 @@ Open a pull request that adds **one line to `projects.tsv`** and changes nothing
 | commit | `-` |
 | description | One plain sentence on what it does, ending in a full stop. No links, and no speed claims, since we don't measure them |
 
-A workflow then runs `blood check` on the project. If that and the rules in [scripts/submission.py](scripts/submission.py) pass, it merges your pull request, fills in the result and rebuilds the README. That usually takes a few minutes.
+Every 20 minutes or so [a workflow](.github/workflows/submission.yml) looks for new pull requests and runs `blood check` on the project. If that and the rules in [scripts/submission.py](scripts/submission.py) pass, it merges your pull request, fills in the result and rebuilds the README.
 
 If something doesn't pass, a comment says what. Push a fix and it's checked again. A maintainer handles whatever a script shouldn't decide:
 
@@ -33,7 +33,7 @@ We remove projects that disappear, change purpose or turn out to be unsafe.
 
 ## For maintainers
 
-- The `no-auto-merge` label keeps a pull request open. Taking it off runs the checks again.
+- The `no-auto-merge` label keeps a pull request open. Take it off to let the next run decide. To have one judged again, delete the workflow's comment.
 - Every Monday [a workflow](.github/workflows/weekly.yml) runs `scripts/check.sh` with the newest Blood release and publishes what changed. If more than a quarter of the passing projects stop passing, it opens a pull request from `weekly-check` for someone to look at. That branch is rewritten each time.
 - After editing the list by hand, run `python3 scripts/build_readme.py`.
 - `scripts/check.sh` compiles other people's code. Run it in a container.

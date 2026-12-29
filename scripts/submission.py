@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Decide whether a pull request that adds one project can merge itself, and merge it.
 
+    submission.py find              list the open pull requests that haven't been judged at their current commit
     submission.py inspect PR SHA    check the pull request, then add its line to the local projects.tsv
     submission.py finish PR SHA     check it again, merge that exact commit and publish the result
 
@@ -20,7 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = ROOT / "projects.tsv"
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
-MARK = "<!-- submission-check -->"
+MARK = "<!-- submission-check"
+LIMIT = 10  # pull requests in one run
 STALE_DAYS, NEW_ACCOUNT_DAYS = 180, 30
 DESCRIPTION = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ,.:;'()+/&-]{13,157}\.")
 CLAIMS = re.compile(r"\b(fast|faster|fastest|quick|quicker|quickest|blazing\w*|\d+x)\b", re.I)
@@ -139,7 +141,7 @@ def inspect(number, sha):
 def read_result(text, repo):
     match = re.fullmatch(re.escape(repo) + r" ([0-9a-f]{12}|-) ([a-z-]+)", text.strip())
     if not match or match[2] in {"timed-out", "clone-failed", "update-failed"}:
-        raise Hold("The compile check gave no answer. Someone can run it again from the Actions page.")
+        raise Hold("The compile check gave no answer. Push again to retry, or a maintainer can delete this comment.")
     if match[2] == "no-such-package":
         raise Hold("The project has no folder with the name in the package column.")
     if match[2] not in {"pass", "update"} or match[1] == "-":
@@ -164,16 +166,36 @@ def publish(number, repo, commit, status):
         git("commit", "-q", "-m", f"Publish {repo} (#{number})")
         if run("git", "push", "-q", "origin", "HEAD:main", check=False).returncode == 0:
             return
-    raise RuntimeError("merged, but the README couldn't be pushed. Run the workflow again for any pull request, or rebuild it by hand")
+    raise RuntimeError("merged, but the README couldn't be pushed. Set the result and rebuild it by hand")
 
 
-def comment(number, text):
-    body = f"{MARK}\n{text}"
+def verdict(number):
+    """Our comment on a pull request, or None. Its first line holds the commit it was about."""
     for old in api(f"repos/{REPO}/issues/{number}/comments?per_page=100"):
         if old["user"]["login"] == "github-actions[bot]" and old["body"].startswith(MARK):
-            if old["body"] != body:
-                api(f"repos/{REPO}/issues/comments/{old['id']}", "-X", "PATCH", "-f", f"body={body}")
-            return
+            return old
+    return None
+
+
+def find():
+    waiting = []
+    for pull in api(f"repos/{REPO}/pulls?state=open&base=main&sort=created&direction=asc&per_page=100"):
+        number, sha = pull["number"], pull["head"]["sha"]
+        if pull["draft"] or "no-auto-merge" in {label["name"] for label in pull["labels"]}:
+            continue
+        if "projects.tsv" not in {f["filename"] for f in api(f"repos/{REPO}/pulls/{number}/files?per_page=100")}:
+            continue
+        old = verdict(number)
+        if not old or not old["body"].startswith(f"{MARK} {sha} "):
+            waiting.append({"pr": number, "sha": sha})
+    return waiting[:LIMIT]
+
+
+def comment(number, sha, text):
+    body, old = f"{MARK} {sha} -->\n{text}", verdict(number)
+    if old:
+        api(f"repos/{REPO}/issues/comments/{old['id']}", "-X", "PATCH", "-f", f"body={body}")
+        return
     api(f"repos/{REPO}/issues/{number}/comments", "-f", f"body={body}")
 
 
@@ -187,16 +209,19 @@ def finish(number, sha):
             print(done.stderr)
             raise Hold("GitHub couldn't merge it, usually because the list changed in the same place. Update your branch from `main`.")
     except Hold as why:
-        comment(number, f"Thanks for the suggestion. This one can't merge itself:\n\n- {why}\n\n"
+        comment(number, sha, f"Thanks for the suggestion. This one can't merge itself:\n\n- {why}\n\n"
                         "If that's something you can fix, push a change and it will be checked again. Otherwise a maintainer will take a look.")
         return f"Left open: {why}"
     publish(number, repo, commit, status)
     how = "It passes `blood check`" if status == "pass" else "It passes `blood check` after `blood pkg update`"
-    comment(number, f"Added, thank you. {how}. The list tries every project again each week.")
+    comment(number, sha, f"Added, thank you. {how}. The list tries every project again each week.")
     return f"Merged {repo}: {status}"
 
 
 def main():
+    if sys.argv[1:] == ["find"]:
+        print(json.dumps(find()))
+        return
     mode, number, sha = sys.argv[1:]
     if not re.fullmatch(r"[1-9][0-9]*", number) or not re.fullmatch(r"[0-9a-f]{40}", sha):
         sys.exit("bad pull request number or commit")
