@@ -31,6 +31,18 @@ If something doesn't pass, a comment says what. Push a fix and it's checked agai
 
 We remove projects that disappear, change purpose or turn out to be unsafe.
 
+## Add a badge
+
+Every project we check has a badge that changes when its result does. Replace `OWNER/NAME` with your repository, spelled as in [projects.tsv](projects.tsv):
+
+```markdown
+[![Blood check](https://raw.githubusercontent.com/conorbronsdon/awesome-blood/main/badges/OWNER/NAME.svg)](https://github.com/conorbronsdon/awesome-blood)
+```
+
+It looks like this: ![Blood check](badges/conorbronsdon/blood-cut-clock.svg)
+
+It says whether the project passes `blood check` on the release shown. It says nothing about security or quality.
+
 ## For maintainers
 
 - The `no-auto-merge` label keeps a pull request open. Take it off to let the next run decide. To have one judged again, delete the workflow's comment.

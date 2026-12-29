@@ -51,11 +51,14 @@ def main():
                 changes.append(f"| [{r[1]}](https://github.com/{r[1]}) | {WORDS[r[3]]} | {WORDS[status]} |")
             r[3], r[4] = status, commit
     info = ROOT / "checked.json"
-    before = json.loads(info.read_text(encoding="utf-8"))["blood"]
-    if not changes and version == before:
+    last = json.loads(info.read_text(encoding="utf-8"))
+    before, unanswered = last["blood"], sorted(last.get("unanswered", []))
+    # Projects whose result is from an older release, because they gave no answer on this one.
+    waiting = sorted(repo for repo in silent if version != before or repo in unanswered)
+    if not changes and version == before and waiting == unanswered:
         return
     table.write_text("".join("\t".join(r) + "\n" for r in lines), encoding="utf-8")
-    info.write_text(json.dumps({"blood": version, "date": date}) + "\n", encoding="utf-8")
+    info.write_text(json.dumps({"blood": version, "date": date} | ({"unanswered": waiting} if waiting else {})) + "\n", encoding="utf-8")
 
     print(f"Checked {len(expected)} projects with Blood {version} on Linux on {date}.")
     if version != before:

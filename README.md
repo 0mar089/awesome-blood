@@ -19,6 +19,8 @@ A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/
 
 `blood check` reads the code for type and ownership errors. **A ✅ doesn't mean we ran the project, reviewed its security or confirmed its claims.** In a repository with several packages, we checked the one named in [projects.tsv](projects.tsv), which also records the exact commit.
 
+**Is your project listed?** [Add its badge](CONTRIBUTING.md#add-a-badge), which follows the newest result.
+
 New to Blood? Start with the [official repository](https://github.com/anomalyco/blood) and [learn-blood](https://github.com/quiet-ghost/learn-blood).
 
 <!-- projects:start -->

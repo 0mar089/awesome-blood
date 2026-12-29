@@ -160,7 +160,7 @@ def publish(number, repo, commit, status):
                 r[3], r[4] = status, commit
         TABLE.write_text("".join("\t".join(r) + "\n" for r in rows), encoding="utf-8")
         run(sys.executable, "scripts/build_readme.py")
-        git("add", "README.md", "projects.tsv")
+        git("add", "README.md", "projects.tsv", "badges")
         if not git("diff", "--cached", "--name-only"):
             return
         git("commit", "-q", "-m", f"Publish {repo} (#{number})")
