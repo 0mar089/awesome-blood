@@ -1,6 +1,7 @@
 name: README
 on:
   pull_request:
+    paths-ignore: [projects.tsv] # submission.yml checks a new line and rebuilds the README after merging it
   push:
     branches: [main]
 permissions:
@@ -9,7 +10,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - run: python3 scripts/build_readme.py --check
+      - run: python3 scripts/test_submission.py

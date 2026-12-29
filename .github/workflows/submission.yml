@@ -1,0 +1,75 @@
+name: Submission
+# Checks a pull request that adds one project, and merges it if every rule in scripts/submission.py passes.
+#
+# pull_request_target runs this file and the scripts from main, so a pull request can't change its own checks.
+# Neither job checks out the pull request. Don't add a cache here: the first job runs strangers' code.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, unlabeled]
+    paths: [projects.tsv]
+
+permissions: {}
+
+concurrency:
+  group: submission-${{ github.event.pull_request.number }}
+
+env:
+  PR: ${{ github.event.pull_request.number }}
+  SHA: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  # Compiles the suggested project, so it gets a read-only token and no secrets.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      result: ${{ steps.check.outputs.result }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the new line
+        id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/submission.py inspect "$PR" "$SHA"
+      - name: Install the Blood release the list uses
+        if: steps.inspect.outputs.repo != ''
+        run: scripts/install_blood.sh "$(jq -r .blood checked.json)"
+      - name: Compile check
+        id: check
+        if: steps.inspect.outputs.repo != ''
+        env:
+          SUBMITTED: ${{ steps.inspect.outputs.repo }}
+        run: |
+          scripts/check.sh "$SUBMITTED" | tee "$RUNNER_TEMP/log"
+          echo "result=$(tail -n 1 "$RUNNER_TEMP/log")" >> "$GITHUB_OUTPUT"
+
+  # Never runs the project's code. It checks every rule again and treats the result as untrusted text.
+  merge:
+    needs: check
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge it or say why not
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.check.outputs.result }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/submission.py finish "$PR" "$SHA"

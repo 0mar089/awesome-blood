@@ -2,7 +2,8 @@
 """Put the output of check.sh into projects.tsv and checked.json when it says something new.
 
 Usage: apply_results.py RESULTS VERSION DATE
-Prints a summary for a pull request, or nothing if no result changed and the Blood version is the same.
+Prints a summary, or nothing if no result changed and the Blood version is the same.
+The summary says "Needs a review" when more than a quarter of the passing projects stopped passing.
 The results come from a job that compiled other people's code, so every value is checked before use.
 """
 import datetime
@@ -13,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FOUND = {"pass", "update", "older"}
+PASSING = {"pass", "update"}
 NO_ANSWER = {"timed-out", "update-failed", "clone-failed", "no-such-package"}
 WORDS = {"pass": "✅ passes", "update": "🔧 passes after a package update", "older": "🕰️ doesn't pass", "untested": "➖ not checked"}
 
@@ -39,10 +41,12 @@ def main():
     if len(silent) * 4 > len(expected):
         sys.exit(f"{len(silent)} of {len(expected)} projects gave no answer, so this looks like a problem with the run")
 
-    changes = []
+    changes, passing, stopped = [], 0, 0
     for r in lines[1:]:
         commit, status = results.get(r[1], (None, None))
         if status in FOUND:
+            passing += r[3] in PASSING
+            stopped += r[3] in PASSING and status not in PASSING
             if status != r[3]:
                 changes.append(f"| [{r[1]}](https://github.com/{r[1]}) | {WORDS[r[3]]} | {WORDS[status]} |")
             r[3], r[4] = status, commit
@@ -60,7 +64,9 @@ def main():
     if silent:
         print("\nNo answer this time, so the old result stays:\n")
         print("\n".join(f"- {repo}: {status.replace('-', ' ')}" for repo, status in sorted(silent.items())))
-    print("\nThis checks types and ownership only. Before merging, look at any project that stopped passing.")
+    print("\nThis checks types and ownership only.")
+    if stopped * 4 > passing:
+        print(f"\nNeeds a review: {stopped} of the {passing} projects that passed don't any more. Check that the run itself is sound.")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ Blood is a young systems language, still pre-alpha. New releases rename and remo
 **Results from 29 December 2026, with Blood 0.0.26 on Linux.**
 <!-- checked:end -->
 
-A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again and opens a pull request when a result changes or Blood has a new release.
+A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again and updates this page when a result changes or Blood has a new release. To add yours, [open a pull request with one line](CONTRIBUTING.md): if it passes the checks, it merges by itself.
 
 | | Meaning |
 | :-: | --- |

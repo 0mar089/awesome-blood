@@ -8,26 +8,32 @@ We'd rather have a short list that works than a long one. A project fits if it:
 
 You can add your own project. Say so in the pull request.
 
-## Add an entry
+## Add a project
 
-1. Add a line to `projects.tsv`, with tabs between the columns.
+Open a pull request that adds **one line to `projects.tsv`** and changes nothing else. Put tabs between the columns:
 
-   | Column | What to write |
-   | --- | --- |
-   | section | One of the existing sections |
-   | repo | `owner/name` |
-   | package | Folder holding the main `package.blood`, `.` for the top folder, or `-` if there is none |
-   | status | The result from `scripts/check.sh`, or `untested`. Use `other` for something that isn't a Blood program |
-   | commit | The first 12 characters of the commit you checked |
-   | description | One plain sentence on what it does. No speed claims, since we don't measure them |
+| Column | What to write |
+| --- | --- |
+| section | One of the existing sections |
+| repo | `owner/name` |
+| package | Folder holding the main `package.blood`, or `.` for the top folder |
+| status | `untested` |
+| commit | `-` |
+| description | One plain sentence on what it does, ending in a full stop. No links, and no speed claims, since we don't measure them |
 
-2. Run `python3 scripts/build_readme.py` to update the README.
-3. Open a pull request. Name the Blood version and system you used.
+A workflow then runs `blood check` on the project. If that and the rules in [scripts/submission.py](scripts/submission.py) pass, it merges your pull request, fills in the result and rebuilds the README. That usually takes a few minutes.
 
-`scripts/check.sh` compiles other people's code. Run it in a container.
+If something doesn't pass, a comment says what. Push a fix and it's checked again. A maintainer handles whatever a script shouldn't decide:
+
+- projects that don't pass `blood check`, such as those for another Blood release or system
+- tools and guides without a Blood package (put `-` as the package)
+- new sections, forks, and changes to existing lines or other files
 
 We remove projects that disappear, change purpose or turn out to be unsafe.
 
-## The weekly check
+## For maintainers
 
-Every Monday [a workflow](.github/workflows/weekly.yml) runs `scripts/check.sh` with the newest Blood release. If a result or the release changed, it opens a pull request from the `weekly-check` branch. The branch is rewritten each time, so don't add commits to it. A maintainer decides whether to merge.
+- The `no-auto-merge` label keeps a pull request open. Taking it off runs the checks again.
+- Every Monday [a workflow](.github/workflows/weekly.yml) runs `scripts/check.sh` with the newest Blood release and publishes what changed. If more than a quarter of the passing projects stop passing, it opens a pull request from `weekly-check` for someone to look at. That branch is rewritten each time.
+- After editing the list by hand, run `python3 scripts/build_readme.py`.
+- `scripts/check.sh` compiles other people's code. Run it in a container.

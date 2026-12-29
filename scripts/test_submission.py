@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Runs submission.py on pull requests in a temporary repository, with a stand-in for GitHub."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import submission
+
+REAL_RUN, README_SCRIPT = submission.run, submission.ROOT / "scripts/build_readme.py"
+HEAD = "section\trepo\tpackage\tstatus\tcommit\tdescription\n"
+OLD = "Learning\ta/first\t.\tpass\t123456789abc\tShows the first thing to learn.\n"
+ROW = "Learning\tnew/thing\tapps/cli\tuntested\t-\tTurns notes into a small web page."
+GOOD = {"full_name": "new/thing", "private": False, "archived": False, "disabled": False, "fork": False,
+        "license": {"key": "mit"}, "pushed_at": "2999-01-01T00:00:00Z"}
+
+
+class Submission(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.hub, self.work = self.tmp / "hub.git", self.tmp / "work"
+        self.git(self.tmp, "init", "-q", "--bare", "-b", "main", str(self.hub))
+        self.git(self.tmp, "init", "-q", "-b", "main", str(self.work))
+        self.git(self.work, "config", "user.name", "t")
+        self.git(self.work, "config", "user.email", "t@example.invalid")
+        self.git(self.work, "remote", "add", "origin", str(self.hub))
+        (self.work / "scripts").mkdir()
+        shutil.copy(README_SCRIPT, self.work / "scripts")
+        (self.work / "checked.json").write_text('{"blood": "0.0.26", "date": "2026-12-29"}')
+        (self.work / "projects.tsv").write_text(HEAD + OLD)
+        (self.work / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
+        self.commit("main")
+        self.info, self.account, self.labels, self.comments, self.merges = dict(GOOD), "2020-01-01T00:00:00Z", [], [], True
+        for name, value in (("ROOT", self.work), ("TABLE", self.work / "projects.tsv"), ("REPO", "me/list"), ("run", self.fake)):
+            patch = mock.patch.object(submission, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def git(self, where, *args):
+        return subprocess.run(["git", *args], cwd=where, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, ref):
+        self.git(self.work, "add", "-A")
+        self.git(self.work, "commit", "-q", "-m", "x")
+        self.git(self.work, "push", "-q", "origin", f"+HEAD:{ref}")
+        return self.git(self.work, "rev-parse", "HEAD")
+
+    def pull(self, table=None, files=None):
+        """Push a pull request that starts at main, then return to main."""
+        if table is not None:
+            (self.work / "projects.tsv").write_bytes(table.encode())
+        for name, text in (files or {}).items():
+            (self.work / name).write_text(text)
+        self.sha = self.commit("refs/pull/7/head")
+        self.git(self.work, "reset", "-q", "--hard", "origin/main")
+
+    def fake(self, *args, check=True):
+        if args[0] != "gh":
+            return REAL_RUN(*args, check=check)
+        path, out, code, err = next(a for a in args[2:] if "/" in a), None, 0, ""
+        if path.endswith("/merge"):
+            if self.merges:
+                self.assertIn(f"sha={self.sha}", args)
+                self.git(self.hub, "update-ref", "refs/heads/main", self.sha)
+            else:
+                code, err = 1, "HTTP 405"
+        elif path.endswith("/pulls/7"):
+            out = {"state": "open", "draft": False, "head": {"sha": self.sha}, "base": {"ref": "main"},
+                   "user": {"login": "someone"}, "labels": [{"name": n} for n in self.labels]}
+        elif path.startswith("users/"):
+            out = {"created_at": self.account}
+        elif path.endswith("comments?per_page=100"):
+            out = []
+        elif path.endswith("/comments"):
+            self.comments.append(args[-1])
+        elif path == "repos/new/thing":
+            out, code, err = (self.info, 0, "") if self.info else (None, 1, "HTTP 404")
+        return subprocess.CompletedProcess(args, code, json.dumps(out), err)
+
+    def finish(self, result="new/thing abcdef123456 pass"):
+        with mock.patch.dict(os.environ, RESULT=result):
+            return submission.finish("7", self.sha)
+
+    def held(self, words, **kwargs):
+        before = self.git(self.hub, "rev-parse", "main")
+        self.assertIn(words, self.finish(**kwargs))
+        self.assertEqual(before, self.git(self.hub, "rev-parse", "main"))
+        self.assertIn(words, self.comments[-1])
+
+    def test_a_good_line_is_merged_and_published(self):
+        for end in ("\n", ""):
+            with self.subTest(end=end):
+                self.setUp()
+                self.pull(HEAD + OLD + ROW + end)
+                self.assertEqual("Merged new/thing: update", self.finish("new/thing abcdef123456 update"))
+                self.assertIn("new/thing\tapps/cli\tupdate\tabcdef123456\t", self.git(self.hub, "show", "main:projects.tsv"))
+                self.assertIn("| 🔧 | [thing](https://github.com/new/thing) | Turns notes", self.git(self.hub, "show", "main:README.md"))
+
+    def test_a_branch_behind_main_only_counts_its_own_line(self):
+        self.pull(HEAD + OLD + ROW + "\n")
+        (self.work / "projects.tsv").write_text(HEAD + OLD.replace("a/first", "b/second") + OLD)
+        self.commit("main")
+        self.assertEqual("new/thing", submission.inspect("7", self.sha)[1])
+
+    def test_other_changes_wait(self):
+        for table, files in ((HEAD + OLD + ROW + "\n", {"README.md": "x"}), (HEAD + OLD + ROW + "\n", {"scripts/new.py": "x"}),
+                             (HEAD + ROW + "\n", None), (HEAD + OLD.replace("first thing", "last thing") + ROW + "\n", None),
+                             (HEAD + OLD + ROW + "\n" + ROW.replace("thing", "two") + "\n", None), (HEAD + ROW + "\n" + OLD + "\n", None)):
+            with self.subTest(table=table, files=files):
+                self.setUp()
+                self.pull(table, files)
+                self.held("other than" if files else "exactly one line")
+
+    def test_a_link_in_place_of_the_list_waits(self):
+        (self.work / "projects.tsv").unlink()
+        (self.work / "projects.tsv").symlink_to("/etc/passwd")
+        self.pull()
+        self.held("kind of file")
+
+    def test_unsafe_or_wrong_columns_wait(self):
+        text = "Turns notes into a small web page."
+        for old, new, words in ((text, text + "\r<img src=x>", "plain sentence"), (text, "See https://spam.example today.", "plain sentence"),
+                                (text, "Go to www.spam.example now.", "plain sentence"), (text, "A [link](x) to somewhere.", "plain sentence"),
+                                (text, "Text with <b>tags</b> in it.", "plain sentence"), (text, "Ends without a full stop", "plain sentence"),
+                                (text, "One | two columns here.", "plain sentence"), (text, "The fastest way to do it.", "speed claim"),
+                                ("apps/cli", "../x", "package column"), ("apps/cli", "a/../../x", "package column"),
+                                ("apps/cli", "--help", "package column"), ("apps/cli", "-", "no package folder"),
+                                ("new/thing", "new/thing;id", "owner/name"), ("new/thing", "A/First", "already"),
+                                ("Learning", "Mine", "existing ones"), ("\t-\t", "\t", "six columns")):
+            with self.subTest(new=new):
+                self.setUp()
+                self.pull(HEAD + OLD + ROW.replace(old, new) + "\n")
+                self.held(words)
+
+    def test_projects_and_accounts_that_need_a_look_wait(self):
+        for change, words in (({"license": None}, "license"), ({"fork": True}, "fork"), ({"archived": True}, "archived"),
+                              ({"full_name": "x/y"}, "moved"), ({"pushed_at": "2020-01-01T00:00:00Z"}, "180 days"), (None, "no public project")):
+            with self.subTest(words=words):
+                self.setUp()
+                self.pull(HEAD + OLD + ROW + "\n")
+                self.info = {**GOOD, **change} if change else None
+                self.held(words)
+        self.info, self.account = GOOD, "2999-01-01T00:00:00Z"
+        self.held("30 days old")
+
+    def test_only_a_clear_pass_is_merged(self):
+        self.pull(HEAD + OLD + ROW + "\n")
+        for result, words in (("", "no answer"), ("new/thing - clone-failed", "no answer"), ("new/thing abcdef123456 older", "doesn't pass"),
+                              ("new/thing - pass", "doesn't pass"), ("a/first abcdef123456 pass", "no answer"),
+                              ("new/thing abcdef123456 pass\nx", "no answer"), ("new/thing abcdef123456 no-such-package", "no folder")):
+            with self.subTest(result=result):
+                self.held(words, result=result)
+        self.merges = False
+        self.held("couldn't merge")
+
+    def test_a_label_or_a_newer_commit_stops_it_quietly(self):
+        self.pull(HEAD + OLD + ROW + "\n")
+        self.labels = ["no-auto-merge"]
+        self.assertRaises(submission.Skip, self.finish)
+        self.labels, checked = [], self.sha
+        self.pull(HEAD + OLD + ROW.replace("notes", "words") + "\n")
+        self.assertRaises(submission.Skip, submission.finish, "7", checked)
+        self.assertEqual([], self.comments)
+
+
+if __name__ == "__main__":
+    sys.exit(unittest.main())

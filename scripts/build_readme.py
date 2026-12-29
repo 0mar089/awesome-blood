@@ -22,7 +22,7 @@ def rows():
             sys.exit(f"projects.tsv: wrong number of columns: {r}")
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", r["repo"]) or r["repo"].lower() in seen:
             sys.exit(f"projects.tsv: bad or repeated repo: {r['repo']}")
-        if r["status"] not in MARKS or not re.fullmatch(r"[0-9a-f]{12}", r["commit"]) or "|" in r["description"]:
+        if r["status"] not in MARKS or not re.fullmatch(r"[0-9a-f]{12}" + "|-" * (r["status"] == "untested"), r["commit"]) or "|" in r["description"]:
             sys.exit(f"projects.tsv: bad status, commit or description: {r['repo']}")
         seen.add(r["repo"].lower())
     return out

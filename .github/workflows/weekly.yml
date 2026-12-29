@@ -4,7 +4,7 @@ on:
     - cron: "23 11 * * 1"
   workflow_dispatch:
   push:
-    paths: [scripts/check.sh, .github/workflows/weekly.yml]
+    paths: [scripts/check.sh, scripts/install_blood.sh, .github/workflows/weekly.yml]
 
 permissions: {}
 
@@ -32,16 +32,7 @@ jobs:
         run: |
           tag=$(gh api repos/anomalyco/blood/releases/latest --jq .tag_name)
           [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          file=blood-${tag#v}-linux-x86_64.tar.gz
-          cd "$RUNNER_TEMP"
-          for name in "$file" SHA256SUMS.txt; do
-            curl -fsSL --retry 3 -O "https://github.com/anomalyco/blood/releases/download/$tag/$name"
-          done
-          grep -E "^[0-9a-f]{64} [ *]$file\$" SHA256SUMS.txt | sha256sum --check --strict -
-          mkdir blood-bin
-          tar -xzf "$file" -C blood-bin
-          echo "$RUNNER_TEMP/blood-bin" >> "$GITHUB_PATH"
-          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
+          scripts/install_blood.sh "${tag#v}"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
       - name: Check every project
         id: check
@@ -53,8 +44,9 @@ jobs:
             echo END_OF_RESULTS
           } >> "$GITHUB_OUTPUT"
 
-  # Never runs a listed project's code. It validates the results as text and opens the pull request.
-  propose:
+  # Never runs a listed project's code. It validates the results as text, then publishes them.
+  # If a lot of projects stopped passing at once, it opens a pull request for a person to look at instead.
+  publish:
     needs: check
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -64,7 +56,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-      - name: Open or refresh the pull request
+      - name: Publish the results or ask for a review
         env:
           GH_TOKEN: ${{ github.token }}
           RESULTS: ${{ needs.check.outputs.results }}
@@ -81,10 +73,17 @@ jobs:
           cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c weekly-check
           git add README.md projects.tsv checked.json
-          git commit -m "Update results for Blood $VERSION"
-          git push --force origin weekly-check
+          git commit -F - <<EOF
+          Update results for Blood $VERSION
+
+          $(cat "$RUNNER_TEMP/body.md")
+          EOF
+          if ! grep -q '^Needs a review:' "$RUNNER_TEMP/body.md"; then
+            git push origin HEAD:main
+            exit 0
+          fi
+          git push --force origin HEAD:refs/heads/weekly-check
           open=$(gh pr list --head weekly-check --base main --state open --json number --jq '.[0].number')
           title="Update results for Blood $VERSION"
           if [ -n "$open" ]; then
