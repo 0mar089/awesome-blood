@@ -1,0 +1,117 @@
+# Awesome Blood
+
+**Projects written in [Blood](https://github.com/anomalyco/blood), each tried on the current compiler.**
+
+Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
+
+**Last checked 29 December 2026 with Blood 0.0.26 on Linux.**
+
+| | Meaning |
+| :-: | --- |
+| ✅ | Passes `blood check` as published |
+| 🔧 | Passes after `blood pkg update`, which moves the project to this release's packages |
+| 🕰️ | Doesn't pass on 0.0.26 on Linux. It may be fine on the release or system it was written for, so check its README |
+| ➖ | Not checked, or not a Blood program |
+
+`blood check` reads the code for type and ownership errors. **A ✅ doesn't mean we ran the project, reviewed its security or confirmed its claims.** In a repository with several packages, we checked the one named in [projects.tsv](projects.tsv), which also records the exact commit.
+
+New to Blood? Start with the [official repository](https://github.com/anomalyco/blood) and [learn-blood](https://github.com/quiet-ghost/learn-blood).
+
+<!-- projects:start -->
+
+## Video and motion
+
+| | Project | What it does |
+| :-: | --- | --- |
+| ➖ | [bloodshot](https://github.com/anomalyco/bloodshot) | Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound. |
+| ✅ | [bloodyframes](https://github.com/tuancookiez-hub/bloodyframes) | Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows. |
+| 🕰️ | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
+| 🕰️ | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
+| 🕰️ | [meshframe](https://github.com/tripplyons/meshframe) | Command-line editor for video and vector animation. |
+| 🔧 | [retina](https://github.com/BenGFly/retina) | GPU path tracer for animated films, using Vulkan. |
+| ✅ | [clot](https://github.com/isthisben/clot) | Screen recorder for macOS with an MCP server. Builds from source on Windows. |
+| 🕰️ | [bloodcast](https://github.com/alexeira/bloodcast) | Screen recorder for macOS and Windows that zooms to follow clicks. |
+| 🕰️ | [bloodcut](https://github.com/mneves75/bloodcut) | Video clipper for macOS. |
+| 🔧 | [bobine](https://github.com/nuggocto/bobine) | Media player. |
+| ✅ | [blood-mpv](https://github.com/alex-hjkl/blood-mpv) | Bindings for libmpv: playback, gapless audio queues and video rendering. |
+| ✅ | [h264.blood](https://github.com/rvben/h264.blood) | H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries. |
+| ✅ | [blood-cut-clock](https://github.com/conorbronsdon/blood-cut-clock) | Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.* |
+
+## Audio and speech
+
+| | Project | What it does |
+| :-: | --- | --- |
+| ✅ | [blood-stt](https://github.com/forktheseguys/blood-stt) | Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0. |
+| ✅ | [Vein](https://github.com/AidenGeunGeun/Vein) | Mac app that turns recordings into timestamped Markdown transcripts. |
+| 🔧 | [Murmur](https://github.com/mattmartinez/Murmur) | Hold-to-talk dictation for Linux desktops. |
+| ✅ | [blood-audio](https://github.com/machillef/blood-audio) | Sound effects, layering, arranging and mixing for agents, from the command line or MCP. |
+| ✅ | [blood-av](https://github.com/ibraschwan/blood-av) | Converts WAV, FLAC and Y4M using ffmpeg's command line. |
+| ✅ | [blood-wave](https://github.com/ibraschwan/blood-wave) | Waveform peaks from WAV files as JSON, `.dat` or SVG. |
+| ✅ | [peakstride](https://github.com/Bloodstride-Labs/peakstride) | Multichannel waveform summaries for editors, with C and WebAssembly interfaces. |
+
+## Agents and browsers
+
+| | Project | What it does |
+| :-: | --- | --- |
+| ➖ | [blood-browser](https://github.com/context-dot-dev/blood-browser) | Headless browser that works with Playwright, Puppeteer, Selenium and MCP. |
+| ✅ | [bloodwright](https://github.com/raihankhan-rk/bloodwright) | Playwright-compatible browser driver, test runner and MCP server. |
+| 🔧 | [blood-computer-use](https://github.com/robzilla1738/blood-computer-use) | Lets an agent use Mac apps in the background. |
+| 🔧 | [firecrawl-blood](https://github.com/kllymx/firecrawl-blood) | Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0. |
+| 🔧 | [platelet](https://github.com/corasan/platelet) | Pixel art from a text file, for agents, with an MCP server. |
+| 🕰️ | [oh-my-blood](https://github.com/G-man3207/oh-my-blood) | Coding agent for the terminal. |
+| ✅ | [blood-mcp](https://github.com/AndreaGriffiths11/blood-mcp) | Gives agents that write Blood the compiler's errors, signatures, guide and test results. |
+
+## Porting and developer tools
+
+| | Project | What it does |
+| :-: | --- | --- |
+| ➖ | [blood-anything](https://github.com/vincentkoc/blood-anything) | Ports functions from eight languages to Blood and compares both versions on the same inputs. The tool itself runs on Node.js. |
+| ✅ | [paint2blood](https://github.com/haalp/paint2blood) | Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original. |
+| ✅ | [blood-preflight](https://github.com/lestercrafton/blood-preflight) | Finds code that breaks between Blood releases. |
+| 🔧 | [blood-scanner](https://github.com/hashgraph-online/blood-scanner) | Security scanner and linter for Blood projects. |
+| ➖ | [tree-sitter-blood](https://github.com/anomalyco/tree-sitter-blood) | Official Tree-sitter grammar, for editor highlighting. |
+| ➖ | [blood-benchmarks](https://github.com/anomalyco/blood-benchmarks) | Official benchmarks against Rust, C, C++, Go and Zig. |
+
+## Libraries and apps
+
+| | Project | What it does |
+| :-: | --- | --- |
+| ✅ | [batatui](https://github.com/orhun/batatui) | Terminal interfaces, rewritten from Ratatui. |
+| 🕰️ | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
+| ✅ | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
+| 🔧 | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
+| 🔧 | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
+| 🕰️ | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
+| 🕰️ | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
+| 🕰️ | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
+| 🕰️ | [batuin](https://github.com/minpeter/batuin) | Shell history search compatible with Atuin. |
+| ✅ | [zoxblood](https://github.com/isturiz/zoxblood) | Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database. |
+
+## Learning
+
+| | Project | What it does |
+| :-: | --- | --- |
+| ✅ | [learn-blood](https://github.com/quiet-ghost/learn-blood) | Learn Blood by fixing 114 small broken programs, in the style of Rustlings. |
+| ✅ | [microgpt-blood](https://github.com/vixhal-baraiya/microgpt-blood) | A tiny GPT, trained and run with no dependencies. Short enough to read. |
+
+<!-- projects:end -->
+
+## Check it yourself
+
+With `blood` on your PATH:
+
+```sh
+scripts/check.sh orhun/batatui
+```
+
+Leave out the name to check every project. This downloads and compiles other people's code, so use a container.
+
+## Add a project
+
+Open a pull request or an issue. See [CONTRIBUTING.md](CONTRIBUTING.md). If your project's mark is out of date, say so and we'll run it again.
+
+## About
+
+Maintained by [Conor Bronsdon](https://conorbronsdon.com/), host of [Chain of Thought](https://chainofthought.show/). This list is independent and not affiliated with Anomaly, the makers of Blood.
+
+The list is dedicated to the public domain under [CC0 1.0](LICENSE). Each project has its own license.

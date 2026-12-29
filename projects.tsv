@@ -1,0 +1,46 @@
+section	repo	package	status	commit	description
+Video and motion	anomalyco/bloodshot	-	untested	67cda49874a2	Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
+Video and motion	tuancookiez-hub/bloodyframes	.	pass	83213fe15280	Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
+Video and motion	bikinmotion/bloodmotion	app	older	9f4aa9ac9182	Renders HTML, CSS and GSAP animation to video without a browser.
+Video and motion	regueiroangel/arteria	engine	older	09e16ddcef1f	Motion graphics from one JSON file, with a layout check for agents.
+Video and motion	tripplyons/meshframe	.	older	9f115a29e594	Command-line editor for video and vector animation.
+Video and motion	BenGFly/retina	.	update	7c46f7f9592b	GPU path tracer for animated films, using Vulkan.
+Video and motion	isthisben/clot	src	pass	46e4514ad0aa	Screen recorder for macOS with an MCP server. Builds from source on Windows.
+Video and motion	alexeira/bloodcast	.	older	fdb1a07d2b13	Screen recorder for macOS and Windows that zooms to follow clicks.
+Video and motion	mneves75/bloodcut	.	older	df0b1f21904d	Video clipper for macOS.
+Video and motion	nuggocto/bobine	.	update	59ab44f32b7c	Media player.
+Video and motion	alex-hjkl/blood-mpv	.	pass	5aab26f0655f	Bindings for libmpv: playback, gapless audio queues and video rendering.
+Video and motion	rvben/h264.blood	.	pass	ccad15049a84	H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries.
+Video and motion	conorbronsdon/blood-cut-clock	.	pass	a17dc438e017	Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.*
+Audio and speech	forktheseguys/blood-stt	.	pass	25a6f152675a	Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.
+Audio and speech	AidenGeunGeun/Vein	.	pass	1dc4140ddd38	Mac app that turns recordings into timestamped Markdown transcripts.
+Audio and speech	mattmartinez/Murmur	.	update	442994978dc8	Hold-to-talk dictation for Linux desktops.
+Audio and speech	machillef/blood-audio	.	pass	26d7a8ab9be2	Sound effects, layering, arranging and mixing for agents, from the command line or MCP.
+Audio and speech	ibraschwan/blood-av	.	pass	553637222d65	Converts WAV, FLAC and Y4M using ffmpeg's command line.
+Audio and speech	ibraschwan/blood-wave	.	pass	cb0f4463a7b8	Waveform peaks from WAV files as JSON, `.dat` or SVG.
+Audio and speech	Bloodstride-Labs/peakstride	native	pass	d6834b793a13	Multichannel waveform summaries for editors, with C and WebAssembly interfaces.
+Agents and browsers	context-dot-dev/blood-browser	-	untested	40791483b822	Headless browser that works with Playwright, Puppeteer, Selenium and MCP.
+Agents and browsers	raihankhan-rk/bloodwright	driver	pass	8039375dc409	Playwright-compatible browser driver, test runner and MCP server.
+Agents and browsers	robzilla1738/blood-computer-use	.	update	235c3af9a2e2	Lets an agent use Mac apps in the background.
+Agents and browsers	kllymx/firecrawl-blood	.	update	6ca8460a7346	Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.
+Agents and browsers	corasan/platelet	.	update	4651b42f5aef	Pixel art from a text file, for agents, with an MCP server.
+Agents and browsers	G-man3207/oh-my-blood	.	older	7a129ad5afca	Coding agent for the terminal.
+Agents and browsers	AndreaGriffiths11/blood-mcp	.	pass	77536622ac77	Gives agents that write Blood the compiler's errors, signatures, guide and test results.
+Porting and developer tools	vincentkoc/blood-anything	-	other	871d667af956	Ports functions from eight languages to Blood and compares both versions on the same inputs. The tool itself runs on Node.js.
+Porting and developer tools	haalp/paint2blood	.	pass	e1367afd7bb1	Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.
+Porting and developer tools	lestercrafton/blood-preflight	cli	pass	5ec474f9f96a	Finds code that breaks between Blood releases.
+Porting and developer tools	hashgraph-online/blood-scanner	.	update	bfa8c049df8c	Security scanner and linter for Blood projects.
+Porting and developer tools	anomalyco/tree-sitter-blood	-	other	53868306130c	Official Tree-sitter grammar, for editor highlighting.
+Porting and developer tools	anomalyco/blood-benchmarks	-	untested	0e90979cd3e1	Official benchmarks against Rust, C, C++, Go and Zig.
+Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewritten from Ratatui.
+Libraries and apps	anomalyco/blood-web	pkg/web	older	49f7dca59584	Official web framework.
+Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	69b1644e8fdb	Web framework that also generates OpenAPI, an MCP server and typed clients.
+Libraries and apps	rvcas/spatter	.	update	7e1a68dfb01d	Typed SQL query builder.
+Libraries and apps	infinitytmbots/mongo.blood	.	update	17e00bf911c9	MongoDB client.
+Libraries and apps	ohernandezdev/pdfblood	.	older	b9cd90d238f3	Reads, edits and fills PDFs, with Markdown and table output.
+Libraries and apps	ilyasakin/bloodpdf	cli	older	81c2f8600179	Turns HTML and CSS into PDF.
+Libraries and apps	arxhr007/blood-bank	files	older	8cc722f57046	More than 200 command-line tools for Linux and Windows.
+Libraries and apps	minpeter/batuin	.	older	0b49c5690326	Shell history search compatible with Atuin.
+Libraries and apps	isturiz/zoxblood	.	pass	f620f47fddb7	Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database.
+Learning	quiet-ghost/learn-blood	runner	pass	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
+Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
