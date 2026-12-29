@@ -40,6 +40,11 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [blood-mpv](https://github.com/alex-hjkl/blood-mpv) | Bindings for libmpv: playback, gapless audio queues and video rendering. |
 | ✅ | [h264.blood](https://github.com/rvben/h264.blood) | H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries. |
 | ✅ | [blood-cut-clock](https://github.com/conorbronsdon/blood-cut-clock) | Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.* |
+| ✅ | [angiogram](https://github.com/sithtoast/angiogram) | Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon. |
+| 🔧 | [bloodamp](https://github.com/sithtoast/bloodamp) | Media player for music in the terminal, and for music and video in a window. |
+| ✅ | [bloodscreen](https://github.com/tuancookiez-hub/bloodscreen) | Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export. |
+| ✅ | [bloodtorrent](https://github.com/Illyism/bloodtorrent) | BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool. |
+| ✅ | [vision.blood](https://github.com/rvben/vision.blood) | Library for processing images, detecting motion and tracking objects. |
 
 ## Audio and speech
 
@@ -53,6 +58,8 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [blood-wave](https://github.com/ibraschwan/blood-wave) | Waveform peaks from WAV files as JSON, `.dat` or SVG. |
 | ✅ | [peakstride](https://github.com/Bloodstride-Labs/peakstride) | Multichannel waveform summaries for editors, with C and WebAssembly interfaces. |
 | ✅ | [blood-audio-metadata](https://github.com/milesegan/blood-audio-metadata) | Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty. |
+| 🔧 | [aorta](https://github.com/yuki-uchida/aorta) | Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder. |
+| 🔧 | [ytlines](https://github.com/danjdewhurst/ytlines) | Prints the transcript of a YouTube video from its ID, without an API key. |
 
 ## Agents and browsers
 
@@ -65,6 +72,10 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🔧 | [platelet](https://github.com/corasan/platelet) | Pixel art from a text file, for agents, with an MCP server. |
 | 🕰️ | [oh-my-blood](https://github.com/G-man3207/oh-my-blood) | Coding agent for the terminal. |
 | ✅ | [blood-mcp](https://github.com/AndreaGriffiths11/blood-mcp) | Gives agents that write Blood the compiler's errors, signatures, guide and test results. |
+| ✅ | [bloodwall](https://github.com/yanstd888/bloodwall) | Firewall for Claude Code hooks that hides secrets and checks MCP servers. |
+| ✅ | [smokinggun](https://github.com/morluto/smokinggun) | Finds complexity hotspots in code and helps agents test whether a change is worth making. |
+| ✅ | [bpdf](https://github.com/sn41lz/bpdf) | Turns PDFs into Markdown and searches their text, from the command line or as an MCP server. |
+| ✅ | [BloodDB](https://github.com/0xkernveil/BloodDB) | Embedded database with branches, diffs, three-way merges and vector search in one file. |
 
 ## Porting and developer tools
 
@@ -76,6 +87,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🔧 | [blood-scanner](https://github.com/hashgraph-online/blood-scanner) | Security scanner and linter for Blood projects. |
 | ➖ | [tree-sitter-blood](https://github.com/anomalyco/tree-sitter-blood) | Official Tree-sitter grammar, for editor highlighting. |
 | ➖ | [blood-benchmarks](https://github.com/anomalyco/blood-benchmarks) | Official benchmarks against Rust, C, C++, Go and Zig. |
+| 🔧 | [blood-watch](https://github.com/anomalyco/blood-watch) | Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads. |
 
 ## Libraries and apps
 
@@ -91,6 +103,13 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🕰️ | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
 | 🕰️ | [batuin](https://github.com/minpeter/batuin) | Shell history search compatible with Atuin. |
 | ✅ | [zoxblood](https://github.com/isturiz/zoxblood) | Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database. |
+| ✅ | [switchblade](https://github.com/anomalyco/switchblade) | Keyboard launcher for macOS, Windows and Linux from the makers of Blood. |
+| ✅ | [uq](https://github.com/kaumnen/uq) | Queries, edits and converts YAML, JSON, XML, TOML and more from the command line. |
+| 🔧 | [BloodMagick](https://github.com/thevilledev/BloodMagick) | Runs everyday ImageMagick commands, or embeds in other programs as a C library. |
+| ✅ | [blood-pdf](https://github.com/luisfelipeluis49/blood-pdf) | Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages. |
+| ✅ | [bbox3d](https://github.com/Joseluk/bbox3d) | Physics engine for 3D games, reworked from Box3D without calling C code. |
+| ✅ | [blood-supercluster](https://github.com/y0u-0/blood-supercluster) | Groups nearby points on a map into clusters, as a Blood version of Supercluster. |
+| ✅ | [bloodtop](https://github.com/sauryagur/bloodtop) | Terminal monitor for Linux with processor, memory, disk and network use and a process tree. |
 
 ## Learning
 
