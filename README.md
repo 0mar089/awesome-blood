@@ -5,7 +5,7 @@
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
 <!-- checked:start -->
-**Results from 29 December 2026, with Blood 0.0.26 on Linux.**
+**Results from 30 December 2026, with Blood 0.0.28 on Linux.**
 <!-- checked:end -->
 
 A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again and updates this page when a result changes or Blood has a new release. To add yours, [open a pull request with one line](CONTRIBUTING.md): if it passes the checks, it merges by itself.
@@ -35,7 +35,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bloodyframes](https://github.com/tuancookiez-hub/bloodyframes) | Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows. |
 | 🕰️ | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
 | 🕰️ | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
-| 🕰️ | [meshframe](https://github.com/tripplyons/meshframe) | Command-line editor for video and vector animation. |
+| 🔧 | [meshframe](https://github.com/tripplyons/meshframe) | Command-line editor for video and vector animation. |
 | 🔧 | [retina](https://github.com/BenGFly/retina) | GPU path tracer for animated films, using Vulkan. |
 | ✅ | [clot](https://github.com/isthisben/clot) | Screen recorder for macOS with an MCP server. Builds from source on Windows. |
 | 🕰️ | [bloodcast](https://github.com/alexeira/bloodcast) | Screen recorder for macOS and Windows that zooms to follow clicks. |
@@ -45,7 +45,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [h264.blood](https://github.com/rvben/h264.blood) | H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries. |
 | ✅ | [blood-cut-clock](https://github.com/conorbronsdon/blood-cut-clock) | Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.* |
 | ✅ | [angiogram](https://github.com/sithtoast/angiogram) | Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon. |
-| 🔧 | [bloodamp](https://github.com/sithtoast/bloodamp) | Media player for music in the terminal, and for music and video in a window. |
+| 🕰️ | [bloodamp](https://github.com/sithtoast/bloodamp) | Media player for music in the terminal, and for music and video in a window. |
 | ✅ | [bloodscreen](https://github.com/tuancookiez-hub/bloodscreen) | Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export. |
 | ✅ | [bloodtorrent](https://github.com/Illyism/bloodtorrent) | BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool. |
 | ✅ | [vision.blood](https://github.com/rvben/vision.blood) | Library for processing images, detecting motion and tracking objects. |
@@ -56,14 +56,14 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | :-: | --- | --- |
 | ✅ | [blood-stt](https://github.com/forktheseguys/blood-stt) | Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0. |
 | ✅ | [Vein](https://github.com/AidenGeunGeun/Vein) | Mac app that turns recordings into timestamped Markdown transcripts. |
-| 🔧 | [Murmur](https://github.com/mattmartinez/Murmur) | Hold-to-talk dictation for Linux desktops. |
+| 🕰️ | [Murmur](https://github.com/mattmartinez/Murmur) | Hold-to-talk dictation for Linux desktops. |
 | ✅ | [blood-audio](https://github.com/machillef/blood-audio) | Sound effects, layering, arranging and mixing for agents, from the command line or MCP. |
 | ✅ | [blood-av](https://github.com/ibraschwan/blood-av) | Converts WAV, FLAC and Y4M using ffmpeg's command line. |
 | ✅ | [blood-wave](https://github.com/ibraschwan/blood-wave) | Waveform peaks from WAV files as JSON, `.dat` or SVG. |
 | ✅ | [peakstride](https://github.com/Bloodstride-Labs/peakstride) | Multichannel waveform summaries for editors, with C and WebAssembly interfaces. |
 | ✅ | [blood-audio-metadata](https://github.com/milesegan/blood-audio-metadata) | Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty. |
 | 🔧 | [aorta](https://github.com/yuki-uchida/aorta) | Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder. |
-| 🔧 | [ytlines](https://github.com/danjdewhurst/ytlines) | Prints the transcript of a YouTube video from its ID, without an API key. |
+| 🕰️ | [ytlines](https://github.com/danjdewhurst/ytlines) | Prints the transcript of a YouTube video from its ID, without an API key. |
 
 ## Agents and browsers
 
@@ -72,7 +72,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ➖ | [blood-browser](https://github.com/context-dot-dev/blood-browser) | Headless browser that works with Playwright, Puppeteer, Selenium and MCP. |
 | ✅ | [bloodwright](https://github.com/raihankhan-rk/bloodwright) | Playwright-compatible browser driver, test runner and MCP server. |
 | 🔧 | [blood-computer-use](https://github.com/robzilla1738/blood-computer-use) | Lets an agent use Mac apps in the background. |
-| 🔧 | [firecrawl-blood](https://github.com/kllymx/firecrawl-blood) | Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0. |
+| 🕰️ | [firecrawl-blood](https://github.com/kllymx/firecrawl-blood) | Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0. |
 | 🔧 | [platelet](https://github.com/corasan/platelet) | Pixel art from a text file, for agents, with an MCP server. |
 | 🕰️ | [oh-my-blood](https://github.com/G-man3207/oh-my-blood) | Coding agent for the terminal. |
 | ✅ | [blood-mcp](https://github.com/AndreaGriffiths11/blood-mcp) | Gives agents that write Blood the compiler's errors, signatures, guide and test results. |
@@ -88,22 +88,22 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ➖ | [blood-anything](https://github.com/vincentkoc/blood-anything) | Ports functions from eight languages to Blood and compares both versions on the same inputs. The tool itself runs on Node.js. |
 | ✅ | [paint2blood](https://github.com/haalp/paint2blood) | Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original. |
 | ✅ | [blood-preflight](https://github.com/lestercrafton/blood-preflight) | Finds code that breaks between Blood releases. |
-| 🔧 | [blood-scanner](https://github.com/hashgraph-online/blood-scanner) | Security scanner and linter for Blood projects. |
+| ✅ | [blood-scanner](https://github.com/hashgraph-online/blood-scanner) | Security scanner and linter for Blood projects. |
 | ➖ | [tree-sitter-blood](https://github.com/anomalyco/tree-sitter-blood) | Official Tree-sitter grammar, for editor highlighting. |
 | ➖ | [blood-benchmarks](https://github.com/anomalyco/blood-benchmarks) | Official benchmarks against Rust, C, C++, Go and Zig. |
-| 🔧 | [blood-watch](https://github.com/anomalyco/blood-watch) | Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads. |
+| 🕰️ | [blood-watch](https://github.com/anomalyco/blood-watch) | Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads. |
 
 ## Libraries and apps
 
 | | Project | What it does |
 | :-: | --- | --- |
 | ✅ | [batatui](https://github.com/orhun/batatui) | Terminal interfaces, rewritten from Ratatui. |
-| 🕰️ | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
+| 🔧 | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
 | ✅ | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
-| 🔧 | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
-| 🔧 | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
+| 🕰️ | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
+| ✅ | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
 | ✅ | [pdfblood](https://github.com/ohernandezdev/pdfblood) | Reads, edits and fills PDFs, with Markdown and table output. |
-| 🕰️ | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
+| ✅ | [bloodpdf](https://github.com/ilyasakin/bloodpdf) | Turns HTML and CSS into PDF. |
 | 🕰️ | [blood-bank](https://github.com/arxhr007/blood-bank) | More than 200 command-line tools for Linux and Windows. |
 | 🕰️ | [batuin](https://github.com/minpeter/batuin) | Shell history search compatible with Atuin. |
 | ✅ | [zoxblood](https://github.com/isturiz/zoxblood) | Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database. |
