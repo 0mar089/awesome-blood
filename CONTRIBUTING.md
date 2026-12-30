@@ -10,7 +10,9 @@ You can add your own project. Say so in the pull request.
 
 ## Add a project
 
-Open a pull request that adds **one line to `projects.tsv`** and changes nothing else. Put tabs between the columns:
+First, star this list from the account you'll use. The check needs it before it merges anything.
+
+Then open a pull request that adds **one line to `projects.tsv`** and changes nothing else. Put tabs between the columns:
 
 | Column | What to write |
 | --- | --- |
@@ -23,7 +25,7 @@ Open a pull request that adds **one line to `projects.tsv`** and changes nothing
 
 A few times a day [a workflow](.github/workflows/submission.yml) looks for new pull requests and runs `blood check` on the project. If that and the rules in [scripts/submission.py](scripts/submission.py) pass, it merges your pull request, fills in the result and rebuilds the README.
 
-If something doesn't pass, a comment says what. Push a fix and it's checked again. A maintainer handles whatever a script shouldn't decide:
+If something doesn't pass, a comment says what. Push a fix and it's checked again. If only the star is missing, just add it: you don't need to push. A maintainer handles whatever a script shouldn't decide:
 
 - projects that don't pass `blood check`, such as those for another Blood release or system
 - tools and guides without a Blood package (put `-` as the package)
