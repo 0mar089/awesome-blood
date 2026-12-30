@@ -1,0 +1,432 @@
+// Draws a drop of 246 blood cells, one for each open-source project tried on Blood 0.0.27.
+namespace bloodcells
+
+const PASSED: u64 = 105
+const TIMED_OUT: u64 = 8
+const TOTAL: u64 = 246
+
+@derive(Copy)
+struct V3 { x: f32, y: f32, z: f32 }
+
+fn v3(x: f32, y: f32, z: f32) -> V3 { V3 { x: x, y: y, z: z } }
+fn dot(a: V3, b: V3) -> f32 { a.x * b.x + a.y * b.y + a.z * b.z }
+fn unit(a: V3) -> V3 {
+    let k = 1.0f32 / std.f32.sqrt(dot(a, a))
+    v3(a.x * k, a.y * k, a.z * k)
+}
+fn mix(a: V3, b: V3, t: f32) -> V3 {
+    v3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t)
+}
+fn sat(x: f32) -> f32 { std.f32.max(0.0f32, std.f32.min(1.0f32, x)) }
+fn ramp(a: f32, b: f32, x: f32) -> f32 {
+    let t = sat((x - a) / (b - a))
+    t * t * (3.0f32 - 2.0f32 * t)
+}
+fn hash(n: u64, k: u64) -> f32 {
+    let v = std.f32.sin(n.to_f32() * 12.9898f32 + k.to_f32() * 78.233f32) * 437.585f32
+    v - std.f32.floor(v)
+}
+
+struct Canvas { w: u64, h: u64, px: Vec<f32> }
+
+fn blend(mut c: Canvas, x: i64, y: i64, col: V3, a: f32) {
+    if x < 0 || y < 0 || x >= c.w.to_i64() || y >= c.h.to_i64() { return }
+    let i = (y.to_u64() * c.w + x.to_u64()) * 3
+    c.px[i] = c.px[i] + (col.x - c.px[i]) * a
+    c.px[i + 1] = c.px[i + 1] + (col.y - c.px[i + 1]) * a
+    c.px[i + 2] = c.px[i + 2] + (col.z - c.px[i + 2]) * a
+}
+
+// ---- The blood cell: a disc with a dimple on each side (Evans and Fung, 1972).
+
+fn surface(p: V3, axis: V3) -> f32 {
+    let a = dot(p, axis)
+    let r2 = dot(p, p) - a * a
+    let up = std.f32.abs(a)
+    if r2 >= 1.0f32 { return up + (r2 - 1.0f32) + 0.001f32 }
+    up - 2.0f32 * std.f32.sqrt(1.0f32 - r2) * (0.075f32 + 0.50065f32 * r2 - 0.2807f32 * r2 * r2)
+}
+
+fn normal(p: V3, axis: V3) -> V3 {
+    let e = 0.012f32
+    unit(v3(
+        surface(v3(p.x + e, p.y, p.z), axis) - surface(v3(p.x - e, p.y, p.z), axis),
+        surface(v3(p.x, p.y + e, p.z), axis) - surface(v3(p.x, p.y - e, p.z), axis),
+        surface(v3(p.x, p.y, p.z + e), axis) - surface(v3(p.x, p.y, p.z - e), axis),
+    ))
+}
+
+// The front of the cell at (x, y), or -9 if the ray misses.
+fn hit(x: f32, y: f32, axis: V3) -> f32 {
+    let d = 1.0f32 - x * x - y * y
+    if d <= 0.0f32 { return -9.0f32 }
+    let top = std.f32.sqrt(d)
+    let step = top / 14.0f32
+    let z = top
+    let before = top + step
+    for _ in 0..29 {
+        if surface(v3(x, y, z), axis) < 0.0f32 {
+            let lo = z
+            let hi = before
+            for _ in 0..7 {
+                let m = (lo + hi) * 0.5f32
+                if surface(v3(x, y, m), axis) < 0.0f32 { lo = m } else { hi = m }
+            }
+            return (lo + hi) * 0.5f32
+        }
+        before = z
+        z = z - step
+    }
+    -9.0f32
+}
+
+@derive(Copy)
+struct Look { base: V3, gloss: f32 }
+
+fn shade(n: V3, look: Look) -> V3 {
+    let key = unit(v3(-0.55f32, 0.75f32, 0.65f32))
+    let wrap = sat((dot(n, key) + 0.35f32) / 1.35f32)
+    let sky = 0.5f32 + 0.5f32 * n.y
+    let light = 0.20f32 + 0.95f32 * wrap + 0.22f32 * sky
+    // What the shiny surface reflects: a bright window up and to the left, and the pale room.
+    let r = v3(2.0f32 * n.z * n.x, 2.0f32 * n.z * n.y, 2.0f32 * n.z * n.z - 1.0f32)
+    let window = ramp(0.80f32, 0.93f32, dot(r, unit(v3(-0.50f32, 0.72f32, 0.55f32))))
+    let strip = ramp(0.93f32, 0.985f32, dot(r, unit(v3(0.75f32, -0.35f32, 0.45f32)))) * 0.35f32
+    let edge = 1.0f32 - sat(n.z)
+    let rim = edge * edge * edge * edge * 0.45f32
+    let s = (window + strip + rim) * look.gloss
+    v3(look.base.x * light + s, look.base.y * light + s * 0.95f32, look.base.z * light + s * 0.92f32)
+}
+
+fn fresh() -> Look { Look { base: v3(0.70f32, 0.012f32, 0.030f32), gloss: 0.85f32 } }
+fn stalled() -> Look { Look { base: v3(0.42f32, 0.37f32, 0.34f32), gloss: 0.5f32 } }
+fn dead() -> Look { Look { base: v3(0.060f32, 0.012f32, 0.018f32), gloss: 0.30f32 } }
+
+@derive(Copy)
+struct Cell { x: f32, y: f32, id: u64 }
+
+// Is this point inside the drop? The round part has radius 1 and centre (0, 0); the tip is at y = -2.1.
+fn in_drop(x: f32, y: f32) -> bool {
+    if x * x + y * y <= 1.0f32 { return true }
+    if y > -0.42f32 || y < -2.1f32 { return false }
+    let u = (y + 2.1f32) / 1.68f32
+    std.f32.abs(x) <= 0.9075f32 * std.f32.pow(u, 1.36f32)
+}
+
+// Scatters TOTAL cells in the drop, then lets them push each other apart until they fill it evenly.
+fn layout() -> Vec<Cell> {
+    let cells: Vec<Cell> = []
+    let n: u64 = 0
+    while cells.len() < TOTAL {
+        let x = hash(n, 11) * 2.0f32 - 1.0f32
+        let y = hash(n, 12) * 3.1f32 - 2.1f32
+        if in_drop(x, y) { cells.push(Cell { x: x, y: y, id: 0 }) }
+        n += 1
+    }
+    let reach = 0.146f32
+    cells[0] = Cell { x: 0.0f32, y: -2.06f32, id: 0 } // One cell stays at the tip.
+    for round in 0..900u64 {
+        let push = 0.30f32 * (1.0f32 - round.to_f32() / 1000.0f32)
+        for i in 1..TOTAL {
+            let p = cells[i]
+            let mx = 0.0f32
+            let my = 0.0f32
+            for j in 0..TOTAL {
+                let dx = p.x - cells[j].x
+                let dy = p.y - cells[j].y
+                let d2 = dx * dx + dy * dy
+                if j != i && d2 < reach * reach {
+                    let d = std.f32.sqrt(d2) + 0.0001f32
+                    let f = (reach - d) / d * push
+                    mx = mx + dx * f
+                    my = my + dy * f
+                }
+            }
+            let x = p.x + mx
+            let y = p.y + my
+            // Outside the drop: slide back toward its middle.
+            for _ in 0..200 {
+                if in_drop(x, y) { break }
+                x = x * 0.985f32
+                y = y + (-0.15f32 - y) * 0.015f32
+            }
+            cells[i].x = x
+            cells[i].y = y
+        }
+    }
+    cells.sort_by({ a, b => if a.y > b.y { .Less } else if a.y < b.y { .Greater } else { .Equal } })
+    for k in 0..cells.len() { cells[k].id = k }
+    cells
+}
+
+fn fall(t: f32) -> f32 {
+    // How far above its place a cell still is: drops, then one small bounce.
+    if t <= 0.0f32 { return 1.0f32 }
+    if t < 0.7f32 { let u = t / 0.7f32; return 1.0f32 - u * u }
+    if t < 1.0f32 { let u = (t - 0.7f32) / 0.3f32; return 0.022f32 * 4.0f32 * u * (1.0f32 - u) }
+    0.0f32
+}
+
+const DRY_FROM: f32 = 2.5
+const DRY_FOR: f32 = 1.5
+
+fn dried(id: u64, t: f32) -> f32 {
+    let from_top = (TOTAL - 1 - id).to_f32() / (TOTAL - PASSED).to_f32()
+    let start = DRY_FROM + from_top * DRY_FOR
+    ramp(start, start + 0.35f32, t)
+}
+
+fn draw_cell(mut c: Canvas, cell: Cell, t: f32, k: f32, ss: u64) {
+    let id = cell.id
+    let size = 285.0f32 * k
+    let low = (id / 8).to_f32() / 31.0f32
+    let drop_t = (t - low * 0.95f32 - hash(id, 3) * 0.18f32) / 0.75f32
+    let cx = 1435.0f32 * k + cell.x * size
+    let cy = 716.0f32 * k + cell.y * size - fall(drop_t) * 1200.0f32 * k
+    let r = 23.2f32 * k
+    if cy < -r { return }
+    let dry = if id < PASSED { 0.0f32 } else { dried(id, t) }
+    // Each cell leans its own way and slowly rolls.
+    let turn = hash(id, 1) * 6.2832f32 + t * (0.35f32 + 0.4f32 * hash(id, 5)) + dry * 1.6f32
+    let lean = 0.30f32 + 0.62f32 * hash(id, 2)
+    let sl = std.f32.sin(lean)
+    let axis = v3(sl * std.f32.cos(turn), sl * std.f32.sin(turn), std.f32.cos(lean))
+    let red = fresh()
+    let end = if id < PASSED + TIMED_OUT { stalled() } else { dead() }
+    let look = Look { base: mix(red.base, end.base, dry), gloss: red.gloss + (end.gloss - red.gloss) * dry }
+    paint(mut c, cx, cy, r, axis, look, ss)
+}
+
+fn paint(mut c: Canvas, cx: f32, cy: f32, r: f32, axis: V3, look: Look, ss: u64) {
+    // A soft shadow, down and to the right.
+    let sr = r * 1.7f32
+    let sx = cx + r * 0.30f32
+    let sy = cy + r * 0.48f32
+    for y in (sy - sr).to_i64()..=(sy + sr).to_i64() {
+        for x in (sx - sr).to_i64()..=(sx + sr).to_i64() {
+            let dx = (x.to_f32() + 0.5f32 - sx) / sr
+            let dy = (y.to_f32() + 0.5f32 - sy) / sr
+            let q = 1.0f32 - dx * dx - dy * dy
+            if q > 0.0f32 { blend(mut c, x, y, v3(0.16f32, 0.03f32, 0.03f32), 0.34f32 * q * q) }
+        }
+    }
+    let n = ss.to_f32()
+    for y in (cy - r - 1.0f32).to_i64()..=(cy + r + 1.0f32).to_i64() {
+        for x in (cx - r - 1.0f32).to_i64()..=(cx + r + 1.0f32).to_i64() {
+            let sum = v3(0.0f32, 0.0f32, 0.0f32)
+            let hits = 0.0f32
+            for j in 0..ss {
+                for i in 0..ss {
+                    let u = (x.to_f32() + (i.to_f32() + 0.5f32) / n - cx) / r
+                    let v = (cy - y.to_f32() - (j.to_f32() + 0.5f32) / n) / r
+                    let z = hit(u, v, axis)
+                    if z > -5.0f32 {
+                        let s = shade(normal(v3(u, v, z), axis), look)
+                        sum = v3(sum.x + s.x, sum.y + s.y, sum.z + s.z)
+                        hits += 1.0f32
+                    }
+                }
+            }
+            if hits > 0.0f32 {
+                blend(mut c, x, y, v3(sum.x / hits, sum.y / hits, sum.z / hits), hits / (n * n))
+            }
+        }
+    }
+}
+
+// ---- Text: letter outlines from glyphs.txt, filled here.
+
+struct Glyph { advance: f32, contours: Vec<Vec<f32>> }
+
+fn load_glyphs(text: str) -> Vec<Glyph> fails { std.Malformed, std.Overflow } {
+    let out: Vec<Glyph> = []
+    for line in text.lines() {
+        let nums: Vec<i64> = []
+        for part in line.split(" ") { nums.push(std.num.parse_i64(part)?) }
+        let g = Glyph { advance: nums[2].to_f32() / 10000.0f32, contours: [] }
+        let at: u64 = 4
+        for _ in 0..nums[3] {
+            let n = nums[at].to_u64()
+            let pts: Vec<f32> = []
+            for i in 0..n * 2 { pts.push(nums[at + 1 + i].to_f32() / 10000.0f32) }
+            g.contours.push(move pts)
+            at += 1 + n * 2
+        }
+        out.push(move g)
+    }
+    out
+}
+
+@derive(Copy)
+struct Cross { x: f32, dir: i64 }
+
+fn draw_glyph(mut c: Canvas, g: Glyph, ox: f32, base: f32, size: f32, col: V3, alpha: f32) {
+    let x0 = (ox - size * 0.1f32).to_i64()
+    let wide = (g.advance * size + size * 0.2f32).to_u64() + 2
+    for y in (base - size).to_i64()..=(base + size * 0.3f32).to_i64() {
+        let cover: Vec<f32> = Vec.filled(wide, 0.0f32)
+        let any = false
+        for s in 0..5u64 {
+            let sy = (base - y.to_f32() - (s.to_f32() + 0.5f32) / 5.0f32) / size
+            let xs: Vec<Cross> = []
+            for pts in g.contours {
+                let n = pts.len() / 2
+                for i in 0..n {
+                    let j = if i + 1 == n { 0 } else { i + 1 }
+                    let ay = pts[i * 2 + 1]
+                    let by = pts[j * 2 + 1]
+                    if (ay <= sy) != (by <= sy) {
+                        let ax = pts[i * 2]
+                        let x = ax + (pts[j * 2] - ax) * (sy - ay) / (by - ay)
+                        xs.push(Cross { x: ox + x * size - x0.to_f32(), dir: if by > ay { 1 } else { -1 } })
+                    }
+                }
+            }
+            xs.sort_by({ a, b => if a.x < b.x { .Less } else if a.x > b.x { .Greater } else { .Equal } })
+            let wind: i64 = 0
+            for i in 0..xs.len() {
+                if wind != 0 {
+                    any = true
+                    let a = xs[i - 1].x
+                    let b = xs[i].x
+                    for px in a.to_u64()..=b.to_u64() {
+                        if px < wide {
+                            let l = std.f32.max(a, px.to_f32())
+                            let r = std.f32.min(b, px.to_f32() + 1.0f32)
+                            if r > l { cover[px] = cover[px] + (r - l) / 5.0f32 }
+                        }
+                    }
+                }
+                wind += xs[i].dir
+            }
+        }
+        if any {
+            for i in 0..wide {
+                if cover[i] > 0.0f32 { blend(mut c, x0 + i.to_i64(), y, col, sat(cover[i]) * alpha) }
+            }
+        }
+    }
+}
+
+// Draws text and returns where it ends. Sizes are for a picture 1920 wide.
+fn write(mut c: Canvas, gs: Vec<Glyph>, font: u64, s: str, x: f32, y: f32, size: f32, track: f32, col: V3, alpha: f32) -> f32 {
+    let k = c.w.to_f32() / 1920.0f32
+    let at = x
+    for i in 0..s.len() {
+        let n = font * 95 + s.byte(i).to_u64() - 32
+        if alpha > 0.003f32 { draw_glyph(mut c, gs[n], at * k, y * k, size * k, col, alpha) }
+        at = at + (gs[n].advance + track) * size
+    }
+    at
+}
+
+fn frame(gs: Vec<Glyph>, cells: Vec<Cell>, t: f32, w: u64, h: u64, ss: u64) -> Canvas {
+    let k = w.to_f32() / 1920.0f32
+    let c = Canvas { w: w, h: h, px: Vec.filled(w * h * 3, 0.0f32) }
+    for y in 0..h {
+        for x in 0..w {
+            let u = (x.to_f32() / w.to_f32() - 0.62f32) * 1.5f32
+            let v = y.to_f32() / h.to_f32() - 0.42f32
+            let d = 1.0f32 - 0.30f32 * sat(u * u + v * v * 1.2f32)
+            let i = (y * w + x) * 3
+            c.px[i] = 0.875f32 * d
+            c.px[i + 1] = 0.835f32 * d
+            c.px[i + 2] = 0.765f32 * d
+        }
+    }
+    for cell in cells { draw_cell(mut c, cell, t, k, ss) }
+
+    let ink = v3(0.020f32, 0.008f32, 0.010f32)
+    let soft = v3(0.13f32, 0.085f32, 0.075f32)
+    let red = v3(0.62f32, 0.008f32, 0.028f32)
+    let left = 112.0f32
+    let broke: u64 = 0
+    for id in PASSED + TIMED_OUT..TOTAL { if dried(id, t) > 0.5f32 { broke += 1 } }
+    let intro = ramp(0.15f32, 0.6f32, t) * (1.0f32 - ramp(2.2f32, 2.45f32, t))
+    write(mut c, gs, 0, "246", left - 12.0f32, 440.0f32, 330.0f32, -0.035f32, ink, intro)
+    write(mut c, gs, 1, "open-source Blood projects", left, 540.0f32, 62.0f32, -0.012f32, ink, intro)
+    let main = ramp(2.4f32, 2.7f32, t)
+    let end = write(mut c, gs, 0, "$broke", left - 12.0f32, 440.0f32, 330.0f32, -0.035f32, ink, main)
+    write(mut c, gs, 1, "of 246", end + 24.0f32, 440.0f32, 104.0f32, -0.02f32, ink, main * ramp(2.6f32, 3.0f32, t))
+    write(mut c, gs, 1, "Blood projects didn't", left, 540.0f32, 66.0f32, -0.012f32, ink, main)
+    write(mut c, gs, 1, "compile on 0.0.27.", left, 618.0f32, 66.0f32, -0.012f32, ink, main)
+    let kit = ramp(4.7f32, 5.1f32, t)
+    write(mut c, gs, 0, "Here's a free update kit.", left, 752.0f32, 66.0f32, -0.02f32, red, kit)
+    write(mut c, gs, 2, "github.com/conorbronsdon/awesome-blood", left, 808.0f32, 34.0f32, -0.005f32, soft, kit)
+    let key = ramp(4.1f32, 4.5f32, t)
+    if key > 0.5f32 {
+        let tilt = unit(v3(0.35f32, 0.45f32, 0.9f32))
+        paint(mut c, (left + 14.0f32) * k, 918.0f32 * k, 15.0f32 * k, tilt, dead(), ss)
+        paint(mut c, (left + 226.0f32) * k, 918.0f32 * k, 15.0f32 * k, tilt, fresh(), ss)
+        paint(mut c, (left + 486.0f32) * k, 918.0f32 * k, 15.0f32 * k, tilt, stalled(), ss)
+    }
+    write(mut c, gs, 2, "133 failed", left + 42.0f32, 928.0f32, 28.0f32, 0.0f32, ink, key)
+    write(mut c, gs, 2, "105 compiled", left + 254.0f32, 928.0f32, 28.0f32, 0.0f32, ink, key)
+    write(mut c, gs, 2, "8 ran out of time", left + 514.0f32, 928.0f32, 28.0f32, 0.0f32, ink, key)
+    write(mut c, gs, 2, "One cell per project. Type check on Linux, 30 Dec 2026. Drawn in Blood.", left, 976.0f32, 24.0f32, 0.0f32, soft, key)
+    c
+}
+
+// ---- PNG
+
+fn be32(mut out: Vec<u8>, v: u64) {
+    out.push((v >> 24 & 255).to_u8())
+    out.push((v >> 16 & 255).to_u8())
+    out.push((v >> 8 & 255).to_u8())
+    out.push((v & 255).to_u8())
+}
+
+fn chunk(mut out: Vec<u8>, name: str, data: [u8]) {
+    be32(mut out, data.len())
+    let from = out.len()
+    out.push_bytes(std.bytes.of_str(name))
+    out.push_bytes(data)
+    let crc = std.hash.crc32(out.view_of()[from..out.len()])
+    be32(mut out, crc.to_u64())
+}
+
+fn png(c: Canvas) -> Vec<u8> {
+    let raw: Vec<u8> = Vec.with_capacity((c.w * 3 + 1) * c.h)
+    for y in 0..c.h {
+        raw.push(0)
+        for i in 0..c.w * 3 {
+            // A grain of noise hides banding in the background.
+            let v = std.f32.pow(sat(c.px[y * c.w * 3 + i]), 0.4545f32) * 255.0f32 + hash(y * 7 + i, 9)
+            raw.push(std.f32.min(255.0f32, v).to_u8())
+        }
+    }
+    let head: Vec<u8> = []
+    be32(mut head, c.w)
+    be32(mut head, c.h)
+    head.push_bytes([8, 2, 0, 0, 0])
+    let out: Vec<u8> = [137, 80, 78, 71, 13, 10, 26, 10]
+    chunk(mut out, "IHDR", head)
+    chunk(mut out, "IDAT", std.compress.deflate.deflate_zlib(raw))
+    chunk(mut out, "IEND", [])
+    out
+}
+
+// bloodcells OUT WIDTH SAMPLES FIRST STEP LAST: writes OUT/00000.png and so on, at 30 frames a second.
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let a = std.os.args()
+        let w = std.num.parse_u64(a[1])?
+        let ss = std.num.parse_u64(a[2])?
+        let f = std.num.parse_u64(a[3])?
+        let step = std.num.parse_u64(a[4])?
+        let last = std.num.parse_u64(a[5])?
+        let gs = load_glyphs(std.sys.Fs.read_text("glyphs.txt")?)?
+        let cells = layout()
+        while f <= last {
+            let c = frame(gs, cells, f.to_f32() / 30.0f32, w, w * 9 / 16, ss)
+            let name = "${100000 + f}"
+            std.sys.Fs.write("${a[0]}/${name[1..6]}.png", png(c))?
+            f += step
+        }
+    }
+}
+
+test "every project has a cell" {
+    assert layout().len() == TOTAL
+    assert PASSED + TIMED_OUT + 133 == TOTAL
+}
