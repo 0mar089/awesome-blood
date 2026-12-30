@@ -21,6 +21,8 @@ Video and motion	osfv/basalt	.	pass	9c9b10488444	3D terrain engine that renders 
 Video and motion	bjarneo/b2d	.	update	c4772f3dee1d	2D and 3D game engine for Linux, Windows, Android and the web.
 Video and motion	Skeegan123/bloodspatial	.	update	2920a152b885	Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.
 Video and motion	spinualexandru/raylib-blood	.	pass	37f54aeb91ac	The raylib game library for Linux desktops, over its C backend.
+Video and motion	gensprite-org/systole	.	pass	621523a81e51	Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental.
+Video and motion	NovusEdge/serum	.	update	83e8dc17d252	Looping shaders for Blood's shader package, with labelled controls.
 Audio and speech	forktheseguys/blood-stt	.	pass	5c70afacc55d	Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.
 Audio and speech	AidenGeunGeun/Vein	.	pass	40ad994352f2	Mac app that turns recordings into timestamped Markdown transcripts.
 Audio and speech	mattmartinez/Murmur	.	older	aaabdd0b929f	Hold-to-talk dictation for Linux desktops.
@@ -47,6 +49,7 @@ Agents and browsers	galfrevn/typ0	.	pass	8bdaf56c06fa	Coding agent for the termi
 Agents and browsers	olostep-api/blood-sandbox	.	pass	c5e548a9d8a1	Disposable local Linux machine where an agent can write code, run tests and render web pages.
 Agents and browsers	lusor-ai/blood-phone	.	pass	b11e45ac837c	Command line and MCP server for controlling mobile phones.
 Agents and browsers	letstri/chat-title	.	pass	2a4f5bb5f32d	Tiny model that names a chat from its first message, on the CPU and without a network.
+Agents and browsers	jamesward/blood-mcp	.	pass	2044feb55374	Server and client library for the Model Context Protocol. Early, like Blood itself.
 Porting and developer tools	vincentkoc/blood-anything	-	other	871d667af956	Ports functions from eight languages to Blood and compares both versions on the same inputs. The tool itself runs on Node.js.
 Porting and developer tools	haalp/paint2blood	.	pass	2cca496d90da	Ports Python, Go, TypeScript and Rust functions and keeps the ones that match the original.
 Porting and developer tools	lestercrafton/blood-preflight	cli	pass	242bdb0d814f	Finds code that breaks between Blood releases.
@@ -56,6 +59,8 @@ Porting and developer tools	anomalyco/blood-benchmarks	-	untested	0e90979cd3e1	O
 Porting and developer tools	anomalyco/blood-watch	cli	older	405932fd8ca8	Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads.
 Porting and developer tools	m7b-io/snav	.	pass	14592013c653	Finds and opens any symbol in a codebase from the terminal.
 Porting and developer tools	smolcars/bloody-tsc	.	pass	a7a0ad381ad7	Experimental port of the TypeScript 7 compiler.
+Porting and developer tools	anveld-dev/bandage	.	pass	547d8f9ad833	Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
+Porting and developer tools	Artemis-Development-Group/slice	.	pass	91339d14d920	Rewrite of Soong, the Android build system, that writes Ninja build files.
 Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewritten from Ratatui.
 Libraries and apps	anomalyco/blood-web	pkg/web	update	ee5ec14da320	Official web framework.
 Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	7995d7f68892	Web framework that also generates OpenAPI, an MCP server and typed clients.
@@ -87,5 +92,18 @@ Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the termina
 Libraries and apps	mortezaom/bloodfetch	.	pass	2be2d76976ed	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
 Libraries and apps	desboisGIT/hematite	.	pass	ddb625612077	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
+Libraries and apps	codepawl/marrow	.	pass	1df5242c489c	Trains and runs models on the CPU, CUDA and Apple Metal.
+Libraries and apps	fcaravaca/hemocharts	.	pass	a0dffc960ac8	Library for drawing statistical charts. Still changing before its first stable version.
+Libraries and apps	fahmiirsyadk/devour	blood	pass	bd2832d09939	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
+Libraries and apps	maria-rcks/bernel	.	pass	32a5c50bed1b	Kernel that boots in a virtual machine and runs Linux programs. Early work.
+Libraries and apps	jackoregankenny/mitosis	.	pass	7cfd9c3307fc	Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.
+Libraries and apps	obselate/vkblood	.	pass	de490c70e786	Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.
+Libraries and apps	tuancookiez-hub/blood-bar	.	pass	490404a56751	Taskbar for Windows 11 made of liquid blood, or clear glass if you prefer.
+Libraries and apps	nexxeln/btorrent	.	update	d1ee48c1b64d	BitTorrent library modeled on libtorrent, with C and Python interfaces.
+Libraries and apps	afomera/fullbleed	blood	update	6f2cf0b40ce8	Markdown editor and viewer for macOS and Linux.
+Libraries and apps	amragaey/blust	.	update	ac2240eb1ccc	Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS.
+Libraries and apps	sdairs/bloodhouse	.	pass	c5074fc43f0a	Experiment in having agents port the ClickHouse database. Not for production.
+Libraries and apps	SnaetWarre/Pulse	.	update	920be4b75075	Small in-memory data store that speaks the Redis protocol. Not for data you can't lose.
+Libraries and apps	infinitytmbots/discord.blood	.	pass	537fedcdf1f2	Library for writing Discord bots, where each command is a struct.
 Learning	quiet-ghost/learn-blood	runner	pass	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.

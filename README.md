@@ -55,6 +55,8 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🔧 | [b2d](https://github.com/bjarneo/b2d) | 2D and 3D game engine for Linux, Windows, Android and the web. |
 | 🔧 | [bloodspatial](https://github.com/Skeegan123/bloodspatial) | Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early. |
 | ✅ | [raylib-blood](https://github.com/spinualexandru/raylib-blood) | The raylib game library for Linux desktops, over its C backend. |
+| ✅ | [systole](https://github.com/gensprite-org/systole) | Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental. |
+| 🔧 | [serum](https://github.com/NovusEdge/serum) | Looping shaders for Blood's shader package, with labelled controls. |
 
 ## Audio and speech
 
@@ -91,6 +93,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [blood-sandbox](https://github.com/olostep-api/blood-sandbox) | Disposable local Linux machine where an agent can write code, run tests and render web pages. |
 | ✅ | [blood-phone](https://github.com/lusor-ai/blood-phone) | Command line and MCP server for controlling mobile phones. |
 | ✅ | [chat-title](https://github.com/letstri/chat-title) | Tiny model that names a chat from its first message, on the CPU and without a network. |
+| ✅ | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
 
 ## Porting and developer tools
 
@@ -105,6 +108,8 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🕰️ | [blood-watch](https://github.com/anomalyco/blood-watch) | Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads. |
 | ✅ | [snav](https://github.com/m7b-io/snav) | Finds and opens any symbol in a codebase from the terminal. |
 | ✅ | [bloody-tsc](https://github.com/smolcars/bloody-tsc) | Experimental port of the TypeScript 7 compiler. |
+| ✅ | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
+| ✅ | [slice](https://github.com/Artemis-Development-Group/slice) | Rewrite of Soong, the Android build system, that writes Ninja build files. |
 
 ## Libraries and apps
 
@@ -141,6 +146,19 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bloodfetch](https://github.com/mortezaom/bloodfetch) | Shows your system's details in the terminal, on Windows, macOS and Linux. |
 | 🔧 | [hemorrhage](https://github.com/consolelabs/hemorrhage) | Disk cleaner for the Mac terminal that asks before it deletes anything. |
 | ✅ | [hematite](https://github.com/desboisGIT/hematite) | Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products. |
+| ✅ | [marrow](https://github.com/codepawl/marrow) | Trains and runs models on the CPU, CUDA and Apple Metal. |
+| ✅ | [hemocharts](https://github.com/fcaravaca/hemocharts) | Library for drawing statistical charts. Still changing before its first stable version. |
+| ✅ | [devour](https://github.com/fahmiirsyadk/devour) | Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite. |
+| ✅ | [bernel](https://github.com/maria-rcks/bernel) | Kernel that boots in a virtual machine and runs Linux programs. Early work. |
+| ✅ | [mitosis](https://github.com/jackoregankenny/mitosis) | Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code. |
+| ✅ | [vkblood](https://github.com/obselate/vkblood) | Vulkan loader for Linux, with a Blood wrapper. Covers part of the API. |
+| ✅ | [blood-bar](https://github.com/tuancookiez-hub/blood-bar) | Taskbar for Windows 11 made of liquid blood, or clear glass if you prefer. |
+| 🔧 | [btorrent](https://github.com/nexxeln/btorrent) | BitTorrent library modeled on libtorrent, with C and Python interfaces. |
+| 🔧 | [fullbleed](https://github.com/afomera/fullbleed) | Markdown editor and viewer for macOS and Linux. |
+| 🔧 | [blust](https://github.com/amragaey/blust) | Small web framework for HTTP and JSON APIs, with add-ons for auth, sessions and TLS. |
+| ✅ | [bloodhouse](https://github.com/sdairs/bloodhouse) | Experiment in having agents port the ClickHouse database. Not for production. |
+| 🔧 | [Pulse](https://github.com/SnaetWarre/Pulse) | Small in-memory data store that speaks the Redis protocol. Not for data you can't lose. |
+| ✅ | [discord.blood](https://github.com/infinitytmbots/discord.blood) | Library for writing Discord bots, where each command is a struct. |
 
 ## Learning
 
