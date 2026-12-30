@@ -1,0 +1,41 @@
+name: Update guide reminder
+on:
+  schedule:
+    - cron: "41 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # Opens one issue for each Blood release that has no guide in update-kit. It runs nobody else's code.
+  remind:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Open an issue if the newest release has no guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api repos/anomalyco/blood/releases/latest --jq .tag_name)
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${tag#v}
+          if [ -f "update-kit/$version.md" ]; then
+            echo "There is a guide for $version."
+            exit 0
+          fi
+          title="Does Blood $version need an update guide?"
+          # Closed issues count too, so closing one means "no guide needed".
+          if gh issue list --state all --limit 1000 --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "There is already an issue for $version."
+            exit 0
+          fi
+          gh issue create --title "$title" --body "Blood $version is out: https://github.com/anomalyco/blood/releases/tag/$tag
+
+          Run the weekly check on it. If it breaks projects, add update-kit/$version.md and link it in update-kit/README.md. If not, close this issue."

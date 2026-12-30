@@ -21,6 +21,8 @@ A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/
 
 **Is your project listed?** [Add its badge](CONTRIBUTING.md#add-a-badge), which follows the newest result.
 
+**Updating a project, or did a new Blood version break it?** [Use the update kit](update-kit/README.md).
+
 New to Blood? Start with the [official repository](https://github.com/anomalyco/blood) and [learn-blood](https://github.com/quiet-ghost/learn-blood).
 
 <!-- projects:start -->
