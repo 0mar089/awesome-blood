@@ -63,25 +63,31 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           printf '%s\n' "$RESULTS" > "$RUNNER_TEMP/results"
-          python3 scripts/apply_results.py "$RUNNER_TEMP/results" "$VERSION" "$(date -u +%F)" > "$RUNNER_TEMP/body.md"
-          if ! [ -s "$RUNNER_TEMP/body.md" ]; then
-            echo "Nothing changed." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          python3 scripts/build_readme.py
-          python3 scripts/build_readme.py --check
-          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          git show "$GITHUB_SHA:projects.tsv" > "$RUNNER_TEMP/checked.tsv"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md projects.tsv checked.json badges
-          git commit -F - <<EOF
-          Update results for Blood $VERSION
-
-          $(cat "$RUNNER_TEMP/body.md")
-          EOF
+          published=
+          # The check takes a few minutes, and a submission can merge in that time. Start again from main if it moved.
+          for _ in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard FETCH_HEAD
+            python3 scripts/apply_results.py "$RUNNER_TEMP/results" "$VERSION" "$(date -u +%F)" "$RUNNER_TEMP/checked.tsv" > "$RUNNER_TEMP/body.md"
+            if ! [ -s "$RUNNER_TEMP/body.md" ]; then
+              echo "Nothing changed." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            python3 scripts/build_readme.py
+            python3 scripts/build_readme.py --check
+            git add README.md projects.tsv checked.json badges
+            { printf 'Update results for Blood %s\n\n' "$VERSION"; cat "$RUNNER_TEMP/body.md"; } | git commit -q -F -
+            if grep -q '^Needs a review:' "$RUNNER_TEMP/body.md"; then break; fi
+            if git push origin HEAD:main; then published=yes; break; fi
+          done
+          cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$published" ]; then exit 0; fi
           if ! grep -q '^Needs a review:' "$RUNNER_TEMP/body.md"; then
-            git push origin HEAD:main
-            exit 0
+            echo "::error::Could not push the results to main. Run this again."
+            exit 1
           fi
           git push --force origin HEAD:refs/heads/weekly-check
           open=$(gh pr list --head weekly-check --base main --state open --json number --jq '.[0].number')
