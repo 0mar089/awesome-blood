@@ -32,6 +32,10 @@ class Hold(Exception):
     """A reason to leave the pull request for a person. Only fixed text, never the contributor's."""
 
 
+class NoStar(Hold):
+    """Everything else is fine, but the contributor hasn't starred the list. Starring it is enough to be checked again."""
+
+
 class Skip(Exception):
     """Nothing to decide here."""
 
@@ -121,6 +125,23 @@ def check_project(repo):
         raise Hold("GitHub doesn't find a README in the project.")
 
 
+def starred(login):
+    """Whether this account has starred the list. GitHub only shows a list's stargazers to a token that can write to
+    it, which the jobs that ask here shouldn't have. So this reads the account's own public stars, newest first."""
+    for page in range(1, 51):
+        done = run("gh", "api", f"users/{login}/starred?per_page=100&page={page}", check=False)
+        if done.returncode:
+            if "HTTP 404" in done.stderr:
+                return False
+            raise RuntimeError(done.stderr.strip()[:500])
+        stars = json.loads(done.stdout)
+        if REPO.lower() in {repo["full_name"].lower() for repo in stars}:
+            return True
+        if len(stars) < 100:
+            return False
+    return False
+
+
 def inspect(number, sha):
     pull = api(f"repos/{REPO}/pulls/{number}")
     if pull["state"] != "open" or pull["draft"] or pull["head"]["sha"] != sha or pull["base"]["ref"] != "main":
@@ -135,6 +156,8 @@ def inspect(number, sha):
     check_project(row[1])
     if days_since(api(f"users/{pull['user']['login']}")["created_at"]) < NEW_ACCOUNT_DAYS:
         raise Hold(f"The account that opened this is less than {NEW_ACCOUNT_DAYS} days old.")
+    if not starred(pull["user"]["login"]):
+        raise NoStar("Please star this list from the account that opened the pull request.")
     return row
 
 
@@ -186,13 +209,15 @@ def find():
         if "projects.tsv" not in {f["filename"] for f in api(f"repos/{REPO}/pulls/{number}/files?per_page=100")}:
             continue
         old = verdict(number)
-        if not old or not old["body"].startswith(f"{MARK} {sha} "):
+        # A star doesn't change the commit, so a pull request that only lacks one is looked at again once it's there.
+        unseen = not old or not old["body"].startswith(f"{MARK} {sha} ")
+        if unseen or (old["body"].startswith(f"{MARK} {sha} star ") and starred(pull["user"]["login"])):
             waiting.append({"pr": number, "sha": sha})
     return waiting[:LIMIT]
 
 
-def comment(number, sha, text):
-    body, old = f"{MARK} {sha} -->\n{text}", verdict(number)
+def comment(number, sha, text, state=""):
+    body, old = f"{MARK} {sha} {state}-->\n{text}", verdict(number)
     if old:
         api(f"repos/{REPO}/issues/comments/{old['id']}", "-X", "PATCH", "-f", f"body={body}")
         return
@@ -208,6 +233,10 @@ def finish(number, sha):
         if done.returncode:
             print(done.stderr)
             raise Hold("GitHub couldn't merge it, usually because the list changed in the same place. Update your branch from `main`.")
+    except NoStar as why:
+        comment(number, sha, f"Thanks for the suggestion. One thing is left before it can be checked:\n\n- {why}\n\n"
+                        "You don't need to push anything. It's checked again by itself after that, usually within a few hours.", "star ")
+        return f"Left open: {why}"
     except Hold as why:
         comment(number, sha, f"Thanks for the suggestion. This one can't merge itself:\n\n- {why}\n\n"
                         "If that's something you can fix, push a change and it will be checked again. Otherwise a maintainer will take a look.")
