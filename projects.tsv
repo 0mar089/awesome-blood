@@ -73,7 +73,6 @@ Libraries and apps	luisfelipeluis49/blood-pdf	.	pass	3031d2b8db9a	Turns HTML and
 Libraries and apps	Joseluk/bbox3d	pkg/bbox3d	pass	16ed1bce7acc	Physics engine for 3D games, reworked from Box3D without calling C code.
 Libraries and apps	y0u-0/blood-supercluster	.	pass	7d6986b2fc48	Groups nearby points on a map into clusters, as a Blood version of Supercluster.
 Libraries and apps	sauryagur/bloodtop	.	pass	710392e296b2	Terminal monitor for Linux with processor, memory, disk and network use and a process tree.
-<<<<<<< HEAD
 Libraries and apps	saboorsarem/Blood-Office	.	update	8a0525ea74ec	Desktop office suite with a word processor, spreadsheet and slides.
 Libraries and apps	tuancookiez-hub/bone-native	.	pass	9a3878f9cd2d	Builds iPhone and Android apps with the phone's own views. Early work.
 Libraries and apps	atresnjo/vein	.	update	3fee6eb22f62	Builds iPhone and Mac apps with native UIKit and AppKit views.
@@ -87,8 +86,6 @@ Libraries and apps	Psycarlo/hematite	.	pass	5b65871e4ab5	Bitcoin index server fo
 Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the terminal with colors and icons, like lsd.
 Libraries and apps	mortezaom/bloodfetch	.	pass	2be2d76976ed	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
-=======
 Libraries and apps	desboisGIT/hematite	.	pass	ddb625612077	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
->>>>>>> origin/main
 Learning	quiet-ghost/learn-blood	runner	pass	a424ced415d7	Learn Blood by fixing 114 small broken programs, in the style of Rustlings.
 Learning	vixhal-baraiya/microgpt-blood	.	pass	4047c5838a7f	A tiny GPT, trained and run with no dependencies. Short enough to read.
