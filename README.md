@@ -114,6 +114,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bbox3d](https://github.com/Joseluk/bbox3d) | Physics engine for 3D games, reworked from Box3D without calling C code. |
 | ✅ | [blood-supercluster](https://github.com/y0u-0/blood-supercluster) | Groups nearby points on a map into clusters, as a Blood version of Supercluster. |
 | ✅ | [bloodtop](https://github.com/sauryagur/bloodtop) | Terminal monitor for Linux with processor, memory, disk and network use and a process tree. |
+| ✅ | [hematite](https://github.com/desboisGIT/hematite) | Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products. |
 
 ## Learning
 
