@@ -1,5 +1,7 @@
 # Awesome Blood
 
+![awesome blood, with the second word in glossy, dripping red](art/cover.png)
+
 **Projects written in [Blood](https://github.com/anomalyco/blood), each tried on the current compiler.**
 
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.

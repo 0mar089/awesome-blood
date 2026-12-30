@@ -1,14 +1,28 @@
-# The blood cell picture
+# Pictures drawn in Blood
+
+Two Blood programs that draw the pictures for this list. They use only Blood's standard library, and work out the 3D shapes, the lighting, the lettering and the PNG files themselves.
+
+## The cover
+
+![awesome blood, with the second word in glossy, dripping red](cover.png)
+
+[src/cover.blood](src/cover.blood) puffs the letters up like balloons, hangs drips from them and lights the result. You need Blood 0.0.28. From this folder:
+
+```sh
+blood build src/cover.blood -o cover
+./cover cover.png 2560 banner
+./cover social-preview.png 1280 social
+```
+
+The number is the width. `banner` is the wide README picture, and `social` is the 2:1 one for link previews.
+
+## The blood cells
 
 ![A drop made of 246 blood cells: 133 dark, 105 red and 8 gray](blood-cells.png)
 
 A Blood program that draws one blood cell for each open-source project we tried on Blood 0.0.27 on 30 December 2026: 133 failed, 105 compiled (33 of them after `blood pkg update`) and 8 ran out of time. Some of the 133 were already broken before 0.0.27.
 
-It uses only Blood's standard library. The program works out the 3D cells, the lighting, the lettering and the PNG file itself.
-
-## Run it
-
-You need Blood 0.0.28. From this folder:
+To draw it:
 
 ```sh
 blood build src/bloodcells.blood -o bloodcells

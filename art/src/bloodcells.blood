@@ -320,20 +320,25 @@ fn write(mut c: Canvas, gs: Vec<Glyph>, font: u64, s: str, x: f32, y: f32, size:
     at
 }
 
-fn frame(gs: Vec<Glyph>, cells: Vec<Cell>, t: f32, w: u64, h: u64, ss: u64) -> Canvas {
-    let k = w.to_f32() / 1920.0f32
-    let c = Canvas { w: w, h: h, px: Vec.filled(w * h * 3, 0.0f32) }
-    for y in 0..h {
-        for x in 0..w {
-            let u = (x.to_f32() / w.to_f32() - 0.62f32) * 1.5f32
-            let v = y.to_f32() / h.to_f32() - 0.42f32
+// The pale room behind everything, brightest at `mid` across.
+fn room(mut c: Canvas, mid: f32) {
+    for y in 0..c.h {
+        for x in 0..c.w {
+            let u = (x.to_f32() / c.w.to_f32() - mid) * 1.5f32
+            let v = y.to_f32() / c.h.to_f32() - 0.42f32
             let d = 1.0f32 - 0.30f32 * sat(u * u + v * v * 1.2f32)
-            let i = (y * w + x) * 3
+            let i = (y * c.w + x) * 3
             c.px[i] = 0.875f32 * d
             c.px[i + 1] = 0.835f32 * d
             c.px[i + 2] = 0.765f32 * d
         }
     }
+}
+
+fn frame(gs: Vec<Glyph>, cells: Vec<Cell>, t: f32, w: u64, h: u64, ss: u64) -> Canvas {
+    let k = w.to_f32() / 1920.0f32
+    let c = Canvas { w: w, h: h, px: Vec.filled(w * h * 3, 0.0f32) }
+    room(mut c, 0.62f32)
     for cell in cells { draw_cell(mut c, cell, t, k, ss) }
 
     let ink = v3(0.020f32, 0.008f32, 0.010f32)

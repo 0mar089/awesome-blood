@@ -1,0 +1,168 @@
+// Draws the awesome-blood cover: "blood" as puffed-up, dripping liquid, with blood cells floating around it.
+namespace bloodcells.cover
+
+struct Field { w: u64, h: u64, v: Vec<f32> }
+
+fn field(w: u64, h: u64) -> Field { Field { w: w, h: h, v: Vec.filled(w * h, 0.0f32) } }
+
+// Averages each point with its neighbours up to r away, across and then down.
+fn blur(f: Field, r: u64) -> Field {
+    let across = field(f.w, f.h)
+    let n = (2 * r + 1).to_f32()
+    for y in 0..f.h {
+        let sum = 0.0f32
+        for x in 0..f.w + r {
+            if x < f.w { sum = sum + f.v[y * f.w + x] }
+            if x > 2 * r { sum = sum - f.v[y * f.w + x - 2 * r - 1] }
+            if x >= r { across.v[y * f.w + x - r] = sum / n }
+        }
+    }
+    let out = field(f.w, f.h)
+    for x in 0..f.w {
+        let sum = 0.0f32
+        for y in 0..f.h + r {
+            if y < f.h { sum = sum + across.v[y * f.w + x] }
+            if y > 2 * r { sum = sum - across.v[(y - 2 * r - 1) * f.w + x] }
+            if y >= r { out.v[(y - r) * f.w + x] = sum / n }
+        }
+    }
+    out
+}
+
+// A drip: a thin neck that hangs down from (x, y0) and ends in a round bead at y1.
+fn drip(mut f: Field, x: f32, y0: f32, y1: f32, r: f32) {
+    for y in (y0 - r).to_u64()..=(y1 + r * 1.3f32).to_u64() {
+        for px in (x - r * 2.0f32).to_u64()..=(x + r * 2.0f32).to_u64() {
+            if y >= f.h || px >= f.w { continue }
+            let fy = y.to_f32()
+            let dx = std.f32.abs(px.to_f32() - x)
+            let t = bloodcells.sat((fy - y0) / (y1 - y0))
+            let neck = r * (1.05f32 - 0.55f32 * bloodcells.ramp(0.0f32, 0.55f32, t))
+            let dy = fy - y1
+            let bead = dx * dx + dy * dy < r * r
+            if bead || (fy < y1 && dx < neck) { f.v[y * f.w + px] = 1.0f32 }
+        }
+    }
+}
+
+// Puffs the shape up like a balloon: solves for a skin pinned at the edge with even pressure underneath.
+fn inflate(shape: Field) -> Field {
+    let h = field(shape.w, shape.h)
+    for round in 0..700u64 {
+        for y in 1..shape.h - 1 {
+            let x = 1 + (y + round) % 2
+            while x + 1 < shape.w {
+                let i = y * shape.w + x
+                if shape.v[i] > 0.5f32 {
+                    let near = h.v[i - 1] + h.v[i + 1] + h.v[i - shape.w] + h.v[i + shape.w]
+                    h.v[i] = h.v[i] + 1.9f32 * ((near + 1.0f32) * 0.25f32 - h.v[i])
+                }
+                x += 2
+            }
+        }
+    }
+    for i in 0..h.v.len() { h.v[i] = std.f32.sqrt(std.f32.max(0.0f32, h.v[i])) }
+    h
+}
+
+fn liquid(mut c: bloodcells.Canvas, shape: Field, k: f32, reach: f32) {
+    let soft = blur(blur(shape, (reach * k).to_u64()), (reach * k * 0.8f32).to_u64())
+    let body = field(shape.w, shape.h)
+    for i in 0..body.v.len() { body.v[i] = if soft.v[i] > 0.5f32 { 1.0f32 } else { 0.0f32 } }
+    let skin = blur(inflate(body), 1)
+    let shadow = blur(blur(body, (13.0f32 * k).to_u64()), (13.0f32 * k).to_u64())
+    let ox = (9.0f32 * k).to_u64()
+    let oy = (17.0f32 * k).to_u64()
+    for y in oy..shape.h {
+        for x in ox..shape.w {
+            let a = shadow.v[(y - oy) * shape.w + x - ox] * 0.42f32
+            if a > 0.0f32 { bloodcells.blend(mut c, x.to_i64(), y.to_i64(), bloodcells.v3(0.16f32, 0.03f32, 0.03f32), a) }
+        }
+    }
+    let look = bloodcells.Look { base: bloodcells.v3(0.70f32, 0.010f32, 0.028f32), gloss: 0.95f32 }
+    for y in 2..shape.h - 2 {
+        for x in 2..shape.w - 2 {
+            let i = y * shape.w + x
+            let a = bloodcells.ramp(0.44f32, 0.56f32, soft.v[i])
+            if a <= 0.0f32 { continue }
+            let gx = (skin.v[i + 2] - skin.v[i - 2]) * 0.25f32
+            let gy = (skin.v[i + 2 * shape.w] - skin.v[i - 2 * shape.w]) * 0.25f32
+            let n = bloodcells.unit(bloodcells.v3(-gx * 1.7f32, gy * 1.7f32, 1.0f32))
+            bloodcells.blend(mut c, x.to_i64(), y.to_i64(), bloodcells.shade(n, look), a)
+        }
+    }
+}
+
+fn width(gs: Vec<bloodcells.Glyph>, font: u64, s: str, size: f32, track: f32) -> f32 {
+    let at = 0.0f32
+    for i in 0..s.len() { at = at + (gs[font * 95 + s.byte(i).to_u64() - 32].advance + track) * size }
+    at
+}
+
+fn centred(mut c: bloodcells.Canvas, gs: Vec<bloodcells.Glyph>, font: u64, s: str, y: f32, size: f32, track: f32, col: bloodcells.V3) {
+    let x = 960.0f32 - width(gs, font, s, size, track) * 0.5f32
+    let _ = bloodcells.write(mut c, gs, font, s, x, y, size, track, col, 1.0f32)
+}
+
+// `tall` is the 2:1 social picture; otherwise it is the wide README banner.
+fn cover(gs: Vec<bloodcells.Glyph>, w: u64, tall: bool) -> bloodcells.Canvas {
+    let h = if tall { w / 2 } else { w * 3 / 8 }
+    let k = w.to_f32() / 1920.0f32
+    let high = h.to_f32() / k
+    let c = bloodcells.Canvas { w: w, h: h, px: Vec.filled(w * h * 3, 0.0f32) }
+    bloodcells.room(mut c, 0.5f32)
+
+    // Far cells are small, near ones are large. None sits behind the words.
+    for i in 0..400u64 {
+        let x = bloodcells.hash(i, 31) * 2000.0f32 - 40.0f32
+        let y = bloodcells.hash(i, 32) * (high + 40.0f32) - 20.0f32
+        let out_x = std.f32.abs(x - 960.0f32) / (if tall { 800.0f32 } else { 850.0f32 })
+        let out_y = std.f32.abs(y - high * 0.5f32) / (high * (if tall { 0.46f32 } else { 0.42f32 }))
+        if std.f32.max(out_x, out_y) < 1.0f32 || i % 5 != 0 { continue }
+        let r = 13.0f32 + 34.0f32 * bloodcells.hash(i, 33) * bloodcells.hash(i, 34)
+        let turn = bloodcells.hash(i, 35) * 6.2832f32
+        let lean = 0.3f32 + 0.8f32 * bloodcells.hash(i, 36)
+        let axis = bloodcells.v3(std.f32.sin(lean) * std.f32.cos(turn), std.f32.sin(lean) * std.f32.sin(turn), std.f32.cos(lean))
+        bloodcells.paint(mut c, x * k, y * k, r * k, axis, bloodcells.fresh(), 3)
+    }
+
+    let ink = bloodcells.v3(0.020f32, 0.008f32, 0.010f32)
+    let soft = bloodcells.v3(0.13f32, 0.085f32, 0.075f32)
+    let size = if tall { 500.0f32 } else { 238.0f32 }
+    let base = if tall { 640.0f32 } else { 392.0f32 }
+    let left = 0.0f32
+    if tall {
+        centred(mut c, gs, 1, "awesome", 238.0f32, 190.0f32, -0.03f32, ink)
+        left = 960.0f32 - width(gs, 0, "blood", size, 0.0f32) * 0.5f32
+    } else {
+        let a = width(gs, 1, "awesome", size * 0.97f32, -0.035f32)
+        let gap = 58.0f32
+        let start = 960.0f32 - (a + gap + width(gs, 0, "blood", size, 0.0f32)) * 0.5f32
+        bloodcells.write(mut c, gs, 1, "awesome", start, base, size * 0.97f32, -0.035f32, ink, 1.0f32)
+        left = start + a + gap
+    }
+
+    // The word goes onto a black sheet first, and its white parts become the liquid.
+    let sheet = bloodcells.Canvas { w: w, h: h, px: Vec.filled(w * h * 3, 0.0f32) }
+    bloodcells.write(mut sheet, gs, 0, "blood", left, base, size, 0.0f32, bloodcells.v3(1.0f32, 1.0f32, 1.0f32), 1.0f32)
+    let shape = field(w, h)
+    for i in 0..shape.v.len() { shape.v[i] = sheet.px[i * 3] }
+    // Where each drip hangs, as (across, length, thickness) in parts of the letter size.
+    for d in [(0.30f32, 0.17f32, 0.022f32), (0.44f32, 0.08f32, 0.016f32), (0.775f32, 0.27f32, 0.026f32), (1.20f32, 0.12f32, 0.019f32), (1.86f32, 0.21f32, 0.024f32), (2.00f32, 0.09f32, 0.016f32), (2.59f32, 0.15f32, 0.021f32)] {
+        drip(mut shape, (left + d.0 * size) * k, (base - 0.03f32 * size) * k, (base + d.1 * size) * k, d.2 * size * k * (if tall { 1.0f32 } else { 1.7f32 }))
+    }
+    liquid(mut c, shape, k, if tall { 5.0f32 } else { 3.0f32 })
+
+    let line = if tall { 868.0f32 } else { 590.0f32 }
+    centred(mut c, gs, 2, "A checked list of projects written in Blood", line, if tall { 44.0f32 } else { 38.0f32 }, -0.008f32, soft)
+    c
+}
+
+// cover OUT WIDTH banner|social
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let a = std.os.args()
+        let gs = bloodcells.load_glyphs(std.sys.Fs.read_text("glyphs.txt")?)?
+        std.sys.Fs.write(a[0], bloodcells.png(cover(gs, std.num.parse_u64(a[1])?, a[2] == "social")))?
+    }
+}
