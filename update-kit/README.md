@@ -80,6 +80,6 @@ If your project needs extra setup, copy those steps from your own CI.
 | --- | --- |
 | 0.0.28 | [Update to 0.0.28](0.0.28.md), from 0.0.25 or later |
 
-We add a guide when a new version breaks projects on [our list](../README.md). This page keeps the same address, so it's the one to bookmark and share.
+We check [our list](../README.md) against each new version, and add a guide when it breaks projects. This page keeps the same address, so it's the one to bookmark and share.
 
 Updated your project? [Add it to the list](../CONTRIBUTING.md) and [show its badge](../CONTRIBUTING.md#add-a-badge).

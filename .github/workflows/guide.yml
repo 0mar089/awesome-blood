@@ -7,7 +7,8 @@ on:
 permissions: {}
 
 jobs:
-  # Opens one issue for each Blood release that has no guide in update-kit. It runs nobody else's code.
+  # A scheduled Claude task drafts each guide as a pull request from guide-VERSION. This is the backup:
+  # it opens one issue if a Blood release has no row in update-kit/README.md and no draft.
   remind:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -15,6 +16,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -26,8 +28,12 @@ jobs:
           tag=$(gh api repos/anomalyco/blood/releases/latest --jq .tag_name)
           [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           version=${tag#v}
-          if [ -f "update-kit/$version.md" ]; then
-            echo "There is a guide for $version."
+          if grep -qF "| $version |" update-kit/README.md; then
+            echo "The kit covers $version."
+            exit 0
+          fi
+          if [ "$(gh pr list --head "guide-$version" --state open --json number --jq length)" != 0 ]; then
+            echo "There is a draft for $version."
             exit 0
           fi
           title="Does Blood $version need an update guide?"
@@ -38,4 +44,4 @@ jobs:
           fi
           gh issue create --title "$title" --body "Blood $version is out: https://github.com/anomalyco/blood/releases/tag/$tag
 
-          Run the weekly check on it. If it breaks projects, add update-kit/$version.md and link it in update-kit/README.md. If not, close this issue."
+          Run the weekly check on it. Then add a row for $version to the table in update-kit/README.md, with a guide if it breaks projects."
