@@ -21,7 +21,7 @@ Open a pull request that adds **one line to `projects.tsv`** and changes nothing
 | commit | `-` |
 | description | One plain sentence on what it does, ending in a full stop. No links, and no speed claims, since we don't measure them |
 
-Every 20 minutes or so [a workflow](.github/workflows/submission.yml) looks for new pull requests and runs `blood check` on the project. If that and the rules in [scripts/submission.py](scripts/submission.py) pass, it merges your pull request, fills in the result and rebuilds the README.
+A few times a day [a workflow](.github/workflows/submission.yml) looks for new pull requests and runs `blood check` on the project. If that and the rules in [scripts/submission.py](scripts/submission.py) pass, it merges your pull request, fills in the result and rebuilds the README.
 
 If something doesn't pass, a comment says what. Push a fix and it's checked again. A maintainer handles whatever a script shouldn't decide:
 
