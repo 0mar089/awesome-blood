@@ -49,6 +49,11 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bloodscreen](https://github.com/tuancookiez-hub/bloodscreen) | Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export. |
 | ✅ | [bloodtorrent](https://github.com/Illyism/bloodtorrent) | BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool. |
 | ✅ | [vision.blood](https://github.com/rvben/vision.blood) | Library for processing images, detecting motion and tracking objects. |
+| ➖ | [basalt](https://github.com/osfv/basalt) | 3D terrain engine that renders on the CPU. Downloads are for Windows. |
+| ➖ | [orc-blood](https://github.com/TheOrcDev/orc-blood) | 3D game engine that coding agents drive from files and one command. Early version. |
+| ➖ | [b2d](https://github.com/bjarneo/b2d) | 2D and 3D game engine for Linux, Windows, Android and the web. |
+| ➖ | [bloodspatial](https://github.com/Skeegan123/bloodspatial) | Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early. |
+| ➖ | [raylib-blood](https://github.com/spinualexandru/raylib-blood) | The raylib game library for Linux desktops, over its C backend. |
 
 ## Audio and speech
 
@@ -80,6 +85,12 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [smokinggun](https://github.com/morluto/smokinggun) | Finds complexity hotspots in code and helps agents test whether a change is worth making. |
 | ✅ | [bpdf](https://github.com/sn41lz/bpdf) | Turns PDFs into Markdown and searches their text, from the command line or as an MCP server. |
 | ✅ | [BloodDB](https://github.com/0xkernveil/BloodDB) | Embedded database with branches, diffs, three-way merges and vector search in one file. |
+| ➖ | [bloodwright](https://github.com/Thimorrow/bloodwright) | Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha. |
+| ➖ | [typ0](https://github.com/galfrevn/typ0) | Coding agent for the terminal that can try fixes in parallel and shows changes before you commit. |
+| ➖ | [blood-sandbox](https://github.com/olostep-api/blood-sandbox) | Disposable local Linux machine where an agent can write code, run tests and render web pages. |
+| ➖ | [blood-phone](https://github.com/lusor-ai/blood-phone) | Command line and MCP server for controlling mobile phones. |
+| ➖ | [blood-code](https://github.com/decocereus/blood-code) | Web frontend for T3 Code that groups threads, reviews diffs and manages agents, compiled to WebAssembly. |
+| ➖ | [chat-title](https://github.com/letstri/chat-title) | Tiny model that names a chat from its first message, on the CPU and without a network. |
 
 ## Porting and developer tools
 
@@ -92,6 +103,8 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ➖ | [tree-sitter-blood](https://github.com/anomalyco/tree-sitter-blood) | Official Tree-sitter grammar, for editor highlighting. |
 | ➖ | [blood-benchmarks](https://github.com/anomalyco/blood-benchmarks) | Official benchmarks against Rust, C, C++, Go and Zig. |
 | 🕰️ | [blood-watch](https://github.com/anomalyco/blood-watch) | Tracks public Blood repositories on GitHub and builds a site with counts, charts and downloads. |
+| ➖ | [snav](https://github.com/m7b-io/snav) | Finds and opens any symbol in a codebase from the terminal. |
+| ➖ | [bloody-tsc](https://github.com/smolcars/bloody-tsc) | Experimental port of the TypeScript 7 compiler. |
 
 ## Libraries and apps
 
@@ -114,6 +127,19 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bbox3d](https://github.com/Joseluk/bbox3d) | Physics engine for 3D games, reworked from Box3D without calling C code. |
 | ✅ | [blood-supercluster](https://github.com/y0u-0/blood-supercluster) | Groups nearby points on a map into clusters, as a Blood version of Supercluster. |
 | ✅ | [bloodtop](https://github.com/sauryagur/bloodtop) | Terminal monitor for Linux with processor, memory, disk and network use and a process tree. |
+| ➖ | [Blood-Office](https://github.com/saboorsarem/Blood-Office) | Desktop office suite with a word processor, spreadsheet and slides. |
+| ➖ | [bone-native](https://github.com/tuancookiez-hub/bone-native) | Builds iPhone and Android apps with the phone's own views. Early work. |
+| ➖ | [vein](https://github.com/atresnjo/vein) | Builds iPhone and Mac apps with native UIKit and AppKit views. |
+| ➖ | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
+| ➖ | [bloodspark](https://github.com/gl00mt1t4n/bloodspark) | Tensor, autograd and neural network library. Work in progress. |
+| ➖ | [artery](https://github.com/matthewp/artery) | Framework for writing Cloudflare Workers, with templates checked when you compile. |
+| ➖ | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
+| ➖ | [blood-html](https://github.com/jamesward/blood-html) | Reads and writes HTML, and checks templates when you compile. |
+| ➖ | [bloom](https://github.com/dl-alexandre/bloom) | Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it. |
+| ➖ | [hematite](https://github.com/Psycarlo/hematite) | Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental. |
+| ➖ | [blsd](https://github.com/stolinski/blsd) | Lists files in the terminal with colors and icons, like lsd. |
+| ➖ | [bloodfetch](https://github.com/mortezaom/bloodfetch) | Shows your system's details in the terminal, on Windows, macOS and Linux. |
+| ➖ | [hemorrhage](https://github.com/consolelabs/hemorrhage) | Disk cleaner for the Mac terminal that asks before it deletes anything. |
 
 ## Learning
 
