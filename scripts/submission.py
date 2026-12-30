@@ -126,8 +126,20 @@ def check_project(repo):
 
 
 def starred(login):
-    pages = api(f"repos/{REPO}/stargazers?per_page=100", "--paginate", "--slurp")
-    return login.lower() in {user["login"].lower() for page in pages for user in page}
+    """Whether this account has starred the list. GitHub only shows a list's stargazers to a token that can write to
+    it, which the jobs that ask here shouldn't have. So this reads the account's own public stars, newest first."""
+    for page in range(1, 51):
+        done = run("gh", "api", f"users/{login}/starred?per_page=100&page={page}", check=False)
+        if done.returncode:
+            if "HTTP 404" in done.stderr:
+                return False
+            raise RuntimeError(done.stderr.strip()[:500])
+        stars = json.loads(done.stdout)
+        if REPO.lower() in {repo["full_name"].lower() for repo in stars}:
+            return True
+        if len(stars) < 100:
+            return False
+    return False
 
 
 def inspect(number, sha):

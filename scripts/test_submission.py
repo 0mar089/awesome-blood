@@ -37,7 +37,7 @@ class Submission(unittest.TestCase):
         (self.work / "README.md").write_text("<!-- checked:start -->\n<!-- checked:end -->\n<!-- projects:start -->\n<!-- projects:end -->\n")
         self.commit("main")
         self.info, self.account, self.labels, self.comments, self.merges = dict(GOOD), "2020-01-01T00:00:00Z", [], [], True
-        self.stars = [["first"], ["Someone"]]
+        self.stars = [["x/y"] * 100, ["Me/List"]]
         for name, value in (("ROOT", self.work), ("TABLE", self.work / "projects.tsv"), ("REPO", "me/list"), ("run", self.fake)):
             patch = mock.patch.object(submission, name, value)
             patch.start()
@@ -74,14 +74,16 @@ class Submission(unittest.TestCase):
         elif path.endswith("/pulls/7"):
             out = {"state": "open", "draft": False, "head": {"sha": self.sha}, "base": {"ref": "main"},
                    "user": {"login": "someone"}, "labels": [{"name": n} for n in self.labels]}
+        elif "/starred?" in path:
+            if self.stars is None:
+                code, err = 1, "HTTP 404"
+            else:
+                out = [{"full_name": name} for name in self.stars[int(path.split("&page=")[1]) - 1]]
         elif path.startswith("users/"):
             out = {"created_at": self.account}
         elif "/pulls?" in path:
             out = [{"number": 7, "draft": False, "head": {"sha": self.sha}, "user": {"login": "someone"},
                     "labels": [{"name": n} for n in self.labels]}]
-        elif "/stargazers?" in path:
-            self.assertIn("--paginate", args)
-            out = [[{"login": name} for name in page] for page in self.stars]
         elif "/files?" in path:
             out = [{"filename": name} for name in self.git(self.hub, "diff", "--name-only", "main", self.sha).split()]
         elif path.endswith("comments?per_page=100"):
@@ -182,18 +184,19 @@ class Submission(unittest.TestCase):
 
     def test_a_star_is_needed_and_enough_to_be_checked_again(self):
         self.pull(HEAD + OLD + ROW + "\n")
-        self.stars = [["first"], []]
-        self.held("star this list")
-        self.assertEqual([], submission.find())
-        self.stars = [["first"], ["Someone"]]
+        for stars in ([["x/y"] * 100, []], [["x/y"]], None):
+            self.stars = stars
+            self.held("star this list")
+            self.assertEqual([], submission.find())
+        self.stars = [["x/y"] * 100, ["Me/List"]]
         self.assertEqual([{"pr": 7, "sha": self.sha}], submission.find())
         self.assertEqual("Merged new/thing: pass", self.finish())
 
     def test_other_problems_come_before_the_star(self):
         self.pull(HEAD + OLD + ROW + "\n")
-        self.stars, self.info = [[]], {**GOOD, "license": None}
+        self.stars, self.info = None, {**GOOD, "license": None}
         self.held("license")
-        self.stars = [["someone"]]
+        self.stars = [["me/list"]]
         self.assertEqual([], submission.find())
 
     def test_a_label_or_a_newer_commit_stops_it_quietly(self):
