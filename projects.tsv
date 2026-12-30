@@ -1,14 +1,14 @@
 section	repo	package	status	commit	description
 Video and motion	anomalyco/bloodshot	-	untested	67cda49874a2	Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
 Video and motion	tuancookiez-hub/bloodyframes	.	pass	731441ff4bb4	Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
-Video and motion	bikinmotion/bloodmotion	app	older	0b40b0520828	Renders HTML, CSS and GSAP animation to video without a browser.
+Video and motion	bikinmotion/bloodmotion	app	older	98e849be68ab	Renders HTML, CSS and GSAP animation to video without a browser.
 Video and motion	regueiroangel/arteria	engine	older	9fe60a7faea9	Motion graphics from one JSON file, with a layout check for agents.
 Video and motion	tripplyons/meshframe	.	update	aefce9f4bb05	Command-line editor for video and vector animation.
 Video and motion	BenGFly/retina	.	update	7c46f7f9592b	GPU path tracer for animated films, using Vulkan.
 Video and motion	isthisben/clot	src	pass	46eedbf7ee52	Screen recorder for macOS with an MCP server. Builds from source on Windows.
 Video and motion	alexeira/bloodcast	.	older	cdde39830063	Screen recorder for macOS and Windows that zooms to follow clicks.
 Video and motion	mneves75/bloodcut	.	older	df0b1f21904d	Video clipper for macOS.
-Video and motion	nuggocto/bobine	.	update	59ab44f32b7c	Media player.
+Video and motion	nuggocto/bobine	.	pass	16127984606e	Media player.
 Video and motion	alex-hjkl/blood-mpv	.	pass	60cc5d701e5b	Bindings for libmpv: playback, gapless audio queues and video rendering.
 Video and motion	rvben/h264.blood	.	pass	0bd73ae588e2	H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries.
 Video and motion	conorbronsdon/blood-cut-clock	.	pass	43155565f739	Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.*
@@ -16,7 +16,7 @@ Video and motion	sithtoast/angiogram	.	pass	81797f7e1d8f	Decodes, deinterlaces a
 Video and motion	sithtoast/bloodamp	.	older	48fab3240978	Media player for music in the terminal, and for music and video in a window.
 Video and motion	tuancookiez-hub/bloodscreen	.	pass	c405533b340d	Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export.
 Video and motion	Illyism/bloodtorrent	.	pass	e6f5c41db02d	BitTorrent client that streams video and audio to players and TVs, with a terminal interface and an MCP tool.
-Video and motion	rvben/vision.blood	.	pass	e17fbecc20e9	Library for processing images, detecting motion and tracking objects.
+Video and motion	rvben/vision.blood	.	pass	d5bde0fab1b8	Library for processing images, detecting motion and tracking objects.
 Video and motion	osfv/basalt	.	pass	9c9b10488444	3D terrain engine that renders on the CPU. Downloads are for Windows.
 Video and motion	bjarneo/b2d	.	update	c4772f3dee1d	2D and 3D game engine for Linux, Windows, Android and the web.
 Video and motion	Skeegan123/bloodspatial	.	update	2920a152b885	Rebuilds a 3D scene from photos or 360-degree video, with Gaussian splats. Very early.
@@ -25,29 +25,29 @@ Video and motion	gensprite-org/systole	.	pass	621523a81e51	Small 2D and 3D game 
 Video and motion	NovusEdge/serum	.	update	83e8dc17d252	Looping shaders for Blood's shader package, with labelled controls.
 Audio and speech	forktheseguys/blood-stt	.	pass	5c70afacc55d	Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.
 Audio and speech	AidenGeunGeun/Vein	.	pass	40ad994352f2	Mac app that turns recordings into timestamped Markdown transcripts.
-Audio and speech	mattmartinez/Murmur	.	older	aaabdd0b929f	Hold-to-talk dictation for Linux desktops.
+Audio and speech	mattmartinez/Murmur	.	pass	f8244ef4b74b	Hold-to-talk dictation for Linux desktops.
 Audio and speech	machillef/blood-audio	.	pass	e995948ba2e9	Sound effects, layering, arranging and mixing for agents, from the command line or MCP.
 Audio and speech	ibraschwan/blood-av	.	pass	553637222d65	Converts WAV, FLAC and Y4M using ffmpeg's command line.
 Audio and speech	ibraschwan/blood-wave	.	pass	cb0f4463a7b8	Waveform peaks from WAV files as JSON, `.dat` or SVG.
 Audio and speech	Bloodstride-Labs/peakstride	native	pass	35b9c12eb351	Multichannel waveform summaries for editors, with C and WebAssembly interfaces.
 Audio and speech	milesegan/blood-audio-metadata	.	pass	05d3826b732e	Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty.
-Audio and speech	yuki-uchida/aorta	apps/studio	update	85ba2820bfd0	Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.
+Audio and speech	yuki-uchida/aorta	apps/studio	update	b45ad232f1d0	Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder.
 Audio and speech	danjdewhurst/ytlines	.	older	1626f1e94066	Prints the transcript of a YouTube video from its ID, without an API key.
 Agents and browsers	context-dot-dev/blood-browser	-	untested	40791483b822	Headless browser that works with Playwright, Puppeteer, Selenium and MCP.
-Agents and browsers	raihankhan-rk/bloodwright	driver	pass	4670f265e0ba	Playwright-compatible browser driver, test runner and MCP server.
+Agents and browsers	raihankhan-rk/bloodwright	driver	pass	23b704369b15	Playwright-compatible browser driver, test runner and MCP server.
 Agents and browsers	robzilla1738/blood-computer-use	.	update	235c3af9a2e2	Lets an agent use Mac apps in the background.
-Agents and browsers	kllymx/firecrawl-blood	.	older	9708612420c3	Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.
+Agents and browsers	kllymx/firecrawl-blood	.	older	ef95ed56ad49	Scrape, crawl and map websites locally, after Firecrawl. AGPL-3.0.
 Agents and browsers	corasan/platelet	.	update	4651b42f5aef	Pixel art from a text file, for agents, with an MCP server.
 Agents and browsers	G-man3207/oh-my-blood	.	older	59be53fec023	Coding agent for the terminal.
 Agents and browsers	AndreaGriffiths11/blood-mcp	.	pass	77536622ac77	Gives agents that write Blood the compiler's errors, signatures, guide and test results.
 Agents and browsers	yanstd888/bloodwall	.	pass	3512520dfe72	Firewall for Claude Code hooks that hides secrets and checks MCP servers.
 Agents and browsers	morluto/smokinggun	engine	pass	55ab5e55b01a	Finds complexity hotspots in code and helps agents test whether a change is worth making.
 Agents and browsers	sn41lz/bpdf	.	pass	129f267e6bd2	Turns PDFs into Markdown and searches their text, from the command line or as an MCP server.
-Agents and browsers	0xkernveil/BloodDB	.	pass	3e335c644c17	Embedded database with branches, diffs, three-way merges and vector search in one file.
+Agents and browsers	0xkernveil/BloodDB	.	pass	11fc86b7e9ed	Embedded database with branches, diffs, three-way merges and vector search in one file.
 Agents and browsers	Thimorrow/bloodwright	.	pass	b9b3926f0198	Browser driver and test runner for agents and TypeScript tests, for Chromium, Firefox and WebKit. Alpha.
-Agents and browsers	galfrevn/typ0	.	pass	8bdaf56c06fa	Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.
+Agents and browsers	galfrevn/typ0	.	pass	dc64f940cca5	Coding agent for the terminal that can try fixes in parallel and shows changes before you commit.
 Agents and browsers	olostep-api/blood-sandbox	.	pass	c5e548a9d8a1	Disposable local Linux machine where an agent can write code, run tests and render web pages.
-Agents and browsers	lusor-ai/blood-phone	.	pass	b11e45ac837c	Command line and MCP server for controlling mobile phones.
+Agents and browsers	lusor-ai/blood-phone	.	pass	741fb9ebfe97	Command line and MCP server for controlling mobile phones.
 Agents and browsers	letstri/chat-title	.	pass	2a4f5bb5f32d	Tiny model that names a chat from its first message, on the CPU and without a network.
 Agents and browsers	jamesward/blood-mcp	.	pass	2044feb55374	Server and client library for the Model Context Protocol. Early, like Blood itself.
 Porting and developer tools	vincentkoc/blood-anything	-	other	871d667af956	Ports functions from eight languages to Blood and compares both versions on the same inputs. The tool itself runs on Node.js.
@@ -62,39 +62,39 @@ Porting and developer tools	smolcars/bloody-tsc	.	pass	a7a0ad381ad7	Experimental
 Porting and developer tools	anveld-dev/bandage	.	pass	547d8f9ad833	Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile.
 Porting and developer tools	Artemis-Development-Group/slice	.	pass	91339d14d920	Rewrite of Soong, the Android build system, that writes Ninja build files.
 Libraries and apps	orhun/batatui	.	pass	95bb3ad728cc	Terminal interfaces, rewritten from Ratatui.
-Libraries and apps	anomalyco/blood-web	pkg/web	update	ee5ec14da320	Official web framework.
+Libraries and apps	anomalyco/blood-web	pkg/web	pass	35f0f90ccf02	Official web framework.
 Libraries and apps	tunnckoCoreHQ/hyper-blood	pkg/hyper	pass	7995d7f68892	Web framework that also generates OpenAPI, an MCP server and typed clients.
 Libraries and apps	rvcas/spatter	.	older	7e1a68dfb01d	Typed SQL query builder.
 Libraries and apps	infinitytmbots/mongo.blood	.	pass	ecd4fb3fe8d6	MongoDB client.
-Libraries and apps	ohernandezdev/pdfblood	.	pass	a50639cd9e7c	Reads, edits and fills PDFs, with Markdown and table output.
+Libraries and apps	ohernandezdev/pdfblood	.	pass	82e8ca5590d3	Reads, edits and fills PDFs, with Markdown and table output.
 Libraries and apps	ilyasakin/bloodpdf	cli	pass	1298547a89bc	Turns HTML and CSS into PDF.
 Libraries and apps	arxhr007/blood-bank	files	older	d9c7fa629da3	More than 200 command-line tools for Linux and Windows.
 Libraries and apps	minpeter/batuin	.	older	0b49c5690326	Shell history search compatible with Atuin.
 Libraries and apps	isturiz/zoxblood	.	pass	147ba4364683	Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database.
-Libraries and apps	anomalyco/switchblade	src	pass	63addd12b686	Keyboard launcher for macOS, Windows and Linux from the makers of Blood.
+Libraries and apps	anomalyco/switchblade	src	pass	a82bf7e55074	Keyboard launcher for macOS, Windows and Linux from the makers of Blood.
 Libraries and apps	kaumnen/uq	.	pass	851182519615	Queries, edits and converts YAML, JSON, XML, TOML and more from the command line.
-Libraries and apps	thevilledev/BloodMagick	.	update	fb072b268704	Runs everyday ImageMagick commands, or embeds in other programs as a C library.
+Libraries and apps	thevilledev/BloodMagick	.	pass	ca8c555d6351	Runs everyday ImageMagick commands, or embeds in other programs as a C library.
 Libraries and apps	luisfelipeluis49/blood-pdf	.	pass	3031d2b8db9a	Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages.
 Libraries and apps	Joseluk/bbox3d	pkg/bbox3d	pass	16ed1bce7acc	Physics engine for 3D games, reworked from Box3D without calling C code.
 Libraries and apps	y0u-0/blood-supercluster	.	pass	7d6986b2fc48	Groups nearby points on a map into clusters, as a Blood version of Supercluster.
 Libraries and apps	sauryagur/bloodtop	.	pass	710392e296b2	Terminal monitor for Linux with processor, memory, disk and network use and a process tree.
-Libraries and apps	saboorsarem/Blood-Office	.	update	8a0525ea74ec	Desktop office suite with a word processor, spreadsheet and slides.
+Libraries and apps	saboorsarem/Blood-Office	.	update	4450d548d389	Desktop office suite with a word processor, spreadsheet and slides.
 Libraries and apps	tuancookiez-hub/bone-native	.	pass	9a3878f9cd2d	Builds iPhone and Android apps with the phone's own views. Early work.
 Libraries and apps	atresnjo/vein	.	update	3fee6eb22f62	Builds iPhone and Mac apps with native UIKit and AppKit views.
 Libraries and apps	Ennyw/bloodrawr	.	pass	ef22148cd718	Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR.
 Libraries and apps	gl00mt1t4n/bloodspark	.	update	63490acdc23c	Tensor, autograd and neural network library. Work in progress.
 Libraries and apps	matthewp/artery	.	pass	eae225a6342b	Framework for writing Cloudflare Workers, with templates checked when you compile.
-Libraries and apps	rishabhx29/serumui	.	update	003c45efd17d	Copy-and-paste components for Blood's native UI package.
+Libraries and apps	rishabhx29/serumui	.	pass	0b4705f2eff0	Copy-and-paste components for Blood's native UI package.
 Libraries and apps	jamesward/blood-html	.	pass	280fd2e9788a	Reads and writes HTML, and checks templates when you compile.
 Libraries and apps	dl-alexandre/bloom	.	pass	08ecde4d6928	Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it.
 Libraries and apps	Psycarlo/hematite	.	pass	5b65871e4ab5	Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental.
 Libraries and apps	stolinski/blsd	.	pass	74ac3e258143	Lists files in the terminal with colors and icons, like lsd.
 Libraries and apps	mortezaom/bloodfetch	.	pass	2be2d76976ed	Shows your system's details in the terminal, on Windows, macOS and Linux.
 Libraries and apps	consolelabs/hemorrhage	.	update	bf4bb943fc38	Disk cleaner for the Mac terminal that asks before it deletes anything.
-Libraries and apps	desboisGIT/hematite	.	pass	ddb625612077	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
+Libraries and apps	desboisGIT/hematite	.	pass	dc2d34c0eb08	Library for f64 arrays on the CPU, with borrowed views, broadcasting, reductions and matrix products.
 Libraries and apps	codepawl/marrow	.	pass	1df5242c489c	Trains and runs models on the CPU, CUDA and Apple Metal.
 Libraries and apps	fcaravaca/hemocharts	.	pass	a0dffc960ac8	Library for drawing statistical charts. Still changing before its first stable version.
-Libraries and apps	fahmiirsyadk/devour	blood	pass	bd2832d09939	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
+Libraries and apps	fahmiirsyadk/devour	blood	pass	48990f8c532e	Monitoring server for Linux and macOS that collects telemetry and checks uptime, stored in SQLite.
 Libraries and apps	maria-rcks/bernel	.	pass	32a5c50bed1b	Kernel that boots in a virtual machine and runs Linux programs. Early work.
 Libraries and apps	jackoregankenny/mitosis	.	pass	7cfd9c3307fc	Runs and forks small Linux virtual machines. Unaudited, so not for untrusted code.
 Libraries and apps	obselate/vkblood	.	pass	de490c70e786	Vulkan loader for Linux, with a Blood wrapper. Covers part of the API.

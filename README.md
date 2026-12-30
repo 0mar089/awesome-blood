@@ -42,7 +42,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [clot](https://github.com/isthisben/clot) | Screen recorder for macOS with an MCP server. Builds from source on Windows. |
 | 🕰️ | [bloodcast](https://github.com/alexeira/bloodcast) | Screen recorder for macOS and Windows that zooms to follow clicks. |
 | 🕰️ | [bloodcut](https://github.com/mneves75/bloodcut) | Video clipper for macOS. |
-| 🔧 | [bobine](https://github.com/nuggocto/bobine) | Media player. |
+| ✅ | [bobine](https://github.com/nuggocto/bobine) | Media player. |
 | ✅ | [blood-mpv](https://github.com/alex-hjkl/blood-mpv) | Bindings for libmpv: playback, gapless audio queues and video rendering. |
 | ✅ | [h264.blood](https://github.com/rvben/h264.blood) | H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries. |
 | ✅ | [blood-cut-clock](https://github.com/conorbronsdon/blood-cut-clock) | Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.* |
@@ -64,7 +64,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | :-: | --- | --- |
 | ✅ | [blood-stt](https://github.com/forktheseguys/blood-stt) | Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0. |
 | ✅ | [Vein](https://github.com/AidenGeunGeun/Vein) | Mac app that turns recordings into timestamped Markdown transcripts. |
-| 🕰️ | [Murmur](https://github.com/mattmartinez/Murmur) | Hold-to-talk dictation for Linux desktops. |
+| ✅ | [Murmur](https://github.com/mattmartinez/Murmur) | Hold-to-talk dictation for Linux desktops. |
 | ✅ | [blood-audio](https://github.com/machillef/blood-audio) | Sound effects, layering, arranging and mixing for agents, from the command line or MCP. |
 | ✅ | [blood-av](https://github.com/ibraschwan/blood-av) | Converts WAV, FLAC and Y4M using ffmpeg's command line. |
 | ✅ | [blood-wave](https://github.com/ibraschwan/blood-wave) | Waveform peaks from WAV files as JSON, `.dat` or SVG. |
@@ -116,7 +116,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | | Project | What it does |
 | :-: | --- | --- |
 | ✅ | [batatui](https://github.com/orhun/batatui) | Terminal interfaces, rewritten from Ratatui. |
-| 🔧 | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
+| ✅ | [blood-web](https://github.com/anomalyco/blood-web) | Official web framework. |
 | ✅ | [hyper-blood](https://github.com/tunnckoCoreHQ/hyper-blood) | Web framework that also generates OpenAPI, an MCP server and typed clients. |
 | 🕰️ | [spatter](https://github.com/rvcas/spatter) | Typed SQL query builder. |
 | ✅ | [mongo.blood](https://github.com/infinitytmbots/mongo.blood) | MongoDB client. |
@@ -127,7 +127,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [zoxblood](https://github.com/isturiz/zoxblood) | Port of zoxide, the `cd` command that learns your folders. Shares zoxide's database. |
 | ✅ | [switchblade](https://github.com/anomalyco/switchblade) | Keyboard launcher for macOS, Windows and Linux from the makers of Blood. |
 | ✅ | [uq](https://github.com/kaumnen/uq) | Queries, edits and converts YAML, JSON, XML, TOML and more from the command line. |
-| 🔧 | [BloodMagick](https://github.com/thevilledev/BloodMagick) | Runs everyday ImageMagick commands, or embeds in other programs as a C library. |
+| ✅ | [BloodMagick](https://github.com/thevilledev/BloodMagick) | Runs everyday ImageMagick commands, or embeds in other programs as a C library. |
 | ✅ | [blood-pdf](https://github.com/luisfelipeluis49/blood-pdf) | Turns HTML and CSS into PDF without a browser, as WebAssembly for servers and web pages. |
 | ✅ | [bbox3d](https://github.com/Joseluk/bbox3d) | Physics engine for 3D games, reworked from Box3D without calling C code. |
 | ✅ | [blood-supercluster](https://github.com/y0u-0/blood-supercluster) | Groups nearby points on a map into clusters, as a Blood version of Supercluster. |
@@ -138,7 +138,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bloodrawr](https://github.com/Ennyw/bloodrawr) | Archive manager for Windows and Linux that opens RAR, 7z, ZIP and TAR. |
 | 🔧 | [bloodspark](https://github.com/gl00mt1t4n/bloodspark) | Tensor, autograd and neural network library. Work in progress. |
 | ✅ | [artery](https://github.com/matthewp/artery) | Framework for writing Cloudflare Workers, with templates checked when you compile. |
-| 🔧 | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
+| ✅ | [serumui](https://github.com/rishabhx29/serumui) | Copy-and-paste components for Blood's native UI package. |
 | ✅ | [blood-html](https://github.com/jamesward/blood-html) | Reads and writes HTML, and checks templates when you compile. |
 | ✅ | [bloom](https://github.com/dl-alexandre/bloom) | Actor runtime modeled on the one under Erlang and Elixir. Not yet a replacement for it. |
 | ✅ | [hematite](https://github.com/Psycarlo/hematite) | Bitcoin index server for wallets and explorers, with the Esplora and Electrum protocols. Experimental. |
