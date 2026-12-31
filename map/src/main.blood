@@ -1,0 +1,606 @@
+// Draws the Blood ecosystem as the blood vessels of a humpback whale. The heart is the compiler.
+// Every vessel ends in one project, and a vessel is as thick as the projects it feeds.
+namespace bloodmap
+
+@derive(Copy)
+struct V3 { x: f32, y: f32, z: f32 }
+
+fn v3(x: f32, y: f32, z: f32) -> V3 { V3 { x: x, y: y, z: z } }
+fn dot(a: V3, b: V3) -> f32 { a.x * b.x + a.y * b.y + a.z * b.z }
+fn add(a: V3, b: V3) -> V3 { v3(a.x + b.x, a.y + b.y, a.z + b.z) }
+fn sub(a: V3, b: V3) -> V3 { v3(a.x - b.x, a.y - b.y, a.z - b.z) }
+fn mul(a: V3, k: f32) -> V3 { v3(a.x * k, a.y * k, a.z * k) }
+fn len(a: V3) -> f32 { std.f32.sqrt(dot(a, a)) }
+fn unit(a: V3) -> V3 { mul(a, 1.0f32 / (len(a) + 0.00001f32)) }
+fn mix(a: V3, b: V3, t: f32) -> V3 {
+    v3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t)
+}
+fn sat(x: f32) -> f32 { std.f32.max(0.0f32, std.f32.min(1.0f32, x)) }
+fn ramp(a: f32, b: f32, x: f32) -> f32 {
+    let t = sat((x - a) / (b - a))
+    t * t * (3.0f32 - 2.0f32 * t)
+}
+fn hash(n: u64, k: u64) -> f32 {
+    let v = std.f32.sin(n.to_f32() * 12.9898f32 + k.to_f32() * 78.233f32) * 437.585f32
+    v - std.f32.floor(v)
+}
+struct Canvas { w: u64, h: u64, px: Vec<f32> }
+fn blend(mut c: Canvas, x: i64, y: i64, col: V3, a: f32) {
+    if x < 0 || y < 0 || x >= c.w.to_i64() || y >= c.h.to_i64() { return }
+    let i = (y.to_u64() * c.w + x.to_u64()) * 3
+    c.px[i] = c.px[i] + (col.x - c.px[i]) * a
+    c.px[i + 1] = c.px[i + 1] + (col.y - c.px[i + 1]) * a
+    c.px[i + 2] = c.px[i + 2] + (col.z - c.px[i + 2]) * a
+}
+
+// ---- The whale. x runs from the nose (-7) to the tail (7), y is up, z is toward its left side.
+
+const AT: [f32; 10] = [0.0, 0.05, 0.15, 0.30, 0.42, 0.55, 0.70, 0.85, 0.93, 1.0]
+const TALL: [f32; 10] = [0.06, 0.55, 0.98, 1.36, 1.42, 1.20, 0.80, 0.40, 0.24, 0.16]
+
+fn half(u: f32) -> f32 {
+    for i in 1..10u64 {
+        if u <= AT[i] {
+            let t = (u - AT[i - 1]) / (AT[i] - AT[i - 1])
+            return TALL[i - 1] + (TALL[i] - TALL[i - 1]) * t
+        }
+    }
+    TALL[9]
+}
+fn middle(u: f32) -> f32 {
+    let back = std.f32.max(0.0f32, u - 0.5f32)
+    let nose = std.f32.max(0.0f32, 0.3f32 - u)
+    let end = std.f32.max(0.0f32, u - 0.78f32)
+    3.6f32 * back * back + 22.0f32 * end * end - 1.6f32 * nose * nose
+}
+// A point inside the body: `u` along it, `turn` around it (a quarter turn is up), `out` from the middle to the skin.
+fn body(u: f32, turn: f32, out: f32) -> V3 {
+    let h = half(u)
+    let thin = 0.95f32 - 0.45f32 * ramp(0.6f32, 1.0f32, u)
+    v3(u * 14.0f32 - 7.0f32, middle(u) + h * out * std.f32.sin(turn), h * thin * out * std.f32.cos(turn))
+}
+fn flipper(s: f32, across: f32, side: f32) -> V3 {
+    let chord = (0.95f32 - 0.62f32 * s) * std.f32.sqrt(sat(1.06f32 - s * s))
+    let bend = s * s * 0.9f32
+    v3(-3.15f32 + 1.9f32 * s + bend + across * chord, -0.75f32 - 2.5f32 * s, side * (0.95f32 + 2.2f32 * s))
+}
+fn fluke(s: f32, across: f32, side: f32) -> V3 {
+    let chord = (1.0f32 - 0.78f32 * s) * 0.72f32
+    // The tail curves up, so the flukes tip back and show their shape from the side.
+    let along = 1.0f32 * s * s + across * chord
+    v3(6.95f32 + along * 0.60f32, middle(1.0f32) + 0.10f32 + along * 0.80f32, side * 2.7f32 * s)
+}
+
+fn home(group: u64, id: u64) -> V3 {
+    let a = hash(id, 1)
+    let b = hash(id, 2)
+    let deep = hash(id, 3)
+    let out = if hash(id, 4) < 0.62f32 { 0.93f32 + 0.07f32 * deep } else { std.f32.sqrt(deep) * 0.92f32 }
+    let side = if hash(id, 5) < 0.5f32 { 1.0f32 } else { -1.0f32 }
+    let up = 0.05f32 + b * 3.04f32
+    let down = -up
+    if group == 0 { return body(0.02f32 + 0.23f32 * a, up, out) }
+    if group == 1 { return body(0.01f32 + 0.25f32 * a, down, out) }
+    if group == 2 { return body(0.25f32 + 0.43f32 * a, up, out) }
+    if group == 3 { return body(0.25f32 + 0.41f32 * a, down, out) }
+    if group == 4 { return flipper(0.03f32 + 0.97f32 * a, b * 2.0f32 - 1.0f32, side) }
+    if group == 5 { return body(0.67f32 + 0.20f32 * a, b * 6.283f32, out) }
+    if group == 6 { return body(0.87f32 + 0.12f32 * a, b * 6.283f32, out) }
+    if group == 7 { return fluke(0.03f32 + 0.97f32 * std.f32.pow(a, 0.8f32), b * 2.0f32 - 1.0f32, side) }
+    // Learning: the small fin on the back.
+    let u = 0.66f32 + 0.05f32 * a
+    let p = body(u, 1.571f32, 1.0f32)
+    v3(p.x + b * 0.35f32, p.y + b * (0.55f32 - 0.35f32 * a), 0.0f32)
+}
+
+// ---- The vessels: a tree of short pieces. A parent always comes before its children.
+
+@derive(Copy)
+struct Node { p: V3, up: u64, way: f32 }
+struct Tree { nodes: Vec<Node>, tips: Vec<u64> }
+struct Project { group: u64, born: f32, stars: f32, name: str }
+
+fn grow(mut t: Tree, from: u64, to: V3) -> u64 {
+    let a = t.nodes[from]
+    let gap = sub(to, a.p)
+    let far = len(gap)
+    let before = t.nodes[a.up].p
+    let lean = mul(unit(sub(a.p, before)), far * 0.42f32)
+    let ctrl = if from == 0 { add(a.p, mul(gap, 0.5f32)) } else { add(a.p, lean) }
+    let steps = (far / 0.11f32).to_u64() + 1
+    let at = from
+    let last = a.p
+    for i in 1..=steps {
+        let s = i.to_f32() / steps.to_f32()
+        let n = 1.0f32 - s
+        let p = add(add(mul(a.p, n * n), mul(ctrl, 2.0f32 * n * s)), mul(to, s * s))
+        t.nodes.push(Node { p: p, up: at, way: t.nodes[at].way + len(sub(p, last)) })
+        at = t.nodes.len() - 1
+        last = p
+    }
+    at
+}
+
+fn vessels(ps: Vec<Project>) -> Tree {
+    let heart = body(0.315f32, 0.0f32, 0.0f32)
+    let t = Tree { nodes: [Node { p: add(heart, v3(0.0f32, -0.25f32, 0.0f32)), up: 0, way: 0.0f32 }], tips: [] }
+    // The big arteries, by hand.
+    let arch = grow(mut t, 0, body(0.33f32, 1.571f32, 0.38f32))
+    let at = arch
+    for i in 1..=13u64 { at = grow(mut t, at, body(0.33f32 + 0.05f32 * i.to_f32(), 1.571f32, 0.36f32)) }
+    for side in [1.0f32, -1.0f32] {
+        let f = at
+        for i in 1..=4u64 { f = grow(mut t, f, fluke(i.to_f32() * 0.22f32, -0.25f32, side)) }
+        let g = 0
+        for i in 0..=5u64 { g = grow(mut t, g, flipper(i.to_f32() * 0.17f32, -0.3f32, side)) }
+        let h = arch
+        for i in 1..=5u64 { h = grow(mut t, h, body(0.33f32 - 0.055f32 * i.to_f32(), 0.75f32 - 0.1f32 * i.to_f32(), 0.45f32 * side)) }
+    }
+    for k in 0..ps.len() {
+        let to = home(ps[k].group, k)
+        let best: u64 = 0
+        let cost = 1000000.0f32
+        for i in 0..t.nodes.len() {
+            let c = len(sub(to, t.nodes[i].p)) + t.nodes[i].way * 0.16f32
+            if c < cost { cost = c; best = i }
+        }
+        let tip = grow(mut t, best, to)
+        t.tips.push(tip)
+    }
+    t
+}
+
+// ---- The picture. `z` holds the nearest surface so far at each point.
+
+@derive(Copy)
+struct Eye { cy: f32, sy: f32, cp: f32, sp: f32, k: f32, ox: f32, oy: f32 }
+@derive(Copy)
+struct Spot { x: f32, y: f32, z: f32, k: f32 }
+
+fn look(e: Eye, p: V3) -> Spot {
+    let x = p.x * e.cy + p.z * e.sy
+    let z = p.z * e.cy - p.x * e.sy
+    let y = p.y * e.cp - z * e.sp
+    let d = p.y * e.sp + z * e.cp
+    let k = e.k * 24.0f32 / (24.0f32 - d)
+    Spot { x: e.ox + x * k, y: e.oy - y * k, z: d, k: k }
+}
+
+fn shade(n: V3, base: V3, gloss: f32) -> V3 {
+    let key = unit(v3(-0.55f32, 0.75f32, 0.65f32))
+    let wrap = sat((dot(n, key) + 0.35f32) / 1.35f32)
+    let light = 0.24f32 + 0.95f32 * wrap + 0.20f32 * (0.5f32 + 0.5f32 * n.y)
+    let r = v3(2.0f32 * n.z * n.x, 2.0f32 * n.z * n.y, 2.0f32 * n.z * n.z - 1.0f32)
+    let shine = ramp(0.80f32, 0.95f32, dot(r, unit(v3(-0.50f32, 0.72f32, 0.55f32))))
+    let edge = 1.0f32 - sat(n.z)
+    let s = (shine + edge * edge * edge * 0.30f32) * gloss
+    v3(base.x * light + s, base.y * light + s * 0.93f32, base.z * light + s * 0.90f32)
+}
+
+// A tapered tube between two points, or a ball when they are the same.
+fn tube(mut c: Canvas, mut z: Vec<f32>, a: Spot, b: Spot, ra: f32, rb: f32, col: V3, gloss: f32) {
+    let big = std.f32.max(ra, rb) + 1.0f32
+    let x0 = std.f32.max(0.0f32, std.f32.min(a.x, b.x) - big)
+    let y0 = std.f32.max(0.0f32, std.f32.min(a.y, b.y) - big)
+    let x1 = std.f32.min(c.w.to_f32() - 1.0f32, std.f32.max(a.x, b.x) + big)
+    let y1 = std.f32.min(c.h.to_f32() - 1.0f32, std.f32.max(a.y, b.y) + big)
+    if x1 <= x0 || y1 <= y0 { return }
+    let dx = b.x - a.x
+    let dy = b.y - a.y
+    let l2 = dx * dx + dy * dy + 0.0001f32
+    // Things farther away fade into the room.
+    let haze = 0.42f32 * ramp(1.2f32, -3.6f32, a.z)
+    let room = v3(0.76f32, 0.70f32, 0.63f32)
+    for y in y0.to_u64()..=y1.to_u64() {
+        for x in x0.to_u64()..=x1.to_u64() {
+            let px = x.to_f32() + 0.5f32 - a.x
+            let py = y.to_f32() + 0.5f32 - a.y
+            let s = sat((px * dx + py * dy) / l2)
+            let r = ra + (rb - ra) * s
+            let ex = px - dx * s
+            let ey = py - dy * s
+            let d2 = (ex * ex + ey * ey) / (r * r)
+            if d2 < 1.0f32 {
+                let nz = std.f32.sqrt(1.0f32 - d2)
+                let near = a.z + (b.z - a.z) * s + nz * r / a.k
+                let i = y * c.w + x
+                if near > z[i] {
+                    z[i] = near
+                    let v = mix(shade(v3(ex / r, -ey / r, nz), col, gloss), room, haze)
+                    c.px[i * 3] = v.x
+                    c.px[i * 3 + 1] = v.y
+                    c.px[i * 3 + 2] = v.z
+                }
+            }
+        }
+    }
+}
+// ---- Text: letter outlines from glyphs.txt, filled here.
+
+struct Glyph { advance: f32, contours: Vec<Vec<f32>> }
+
+fn load_glyphs(text: str) -> Vec<Glyph> fails { std.Malformed, std.Overflow } {
+    let out: Vec<Glyph> = []
+    for line in text.lines() {
+        let nums: Vec<i64> = []
+        for part in line.split(" ") { nums.push(std.num.parse_i64(part)?) }
+        let g = Glyph { advance: nums[2].to_f32() / 10000.0f32, contours: [] }
+        let at: u64 = 4
+        for _ in 0..nums[3] {
+            let n = nums[at].to_u64()
+            let pts: Vec<f32> = []
+            for i in 0..n * 2 { pts.push(nums[at + 1 + i].to_f32() / 10000.0f32) }
+            g.contours.push(move pts)
+            at += 1 + n * 2
+        }
+        out.push(move g)
+    }
+    out
+}
+
+@derive(Copy)
+struct Cross { x: f32, dir: i64 }
+
+fn draw_glyph(mut c: Canvas, g: Glyph, ox: f32, base: f32, size: f32, col: V3, alpha: f32) {
+    let x0 = (ox - size * 0.1f32).to_i64()
+    let wide = (g.advance * size + size * 0.2f32).to_u64() + 2
+    for y in (base - size).to_i64()..=(base + size * 0.3f32).to_i64() {
+        let cover: Vec<f32> = Vec.filled(wide, 0.0f32)
+        let any = false
+        for s in 0..5u64 {
+            let sy = (base - y.to_f32() - (s.to_f32() + 0.5f32) / 5.0f32) / size
+            let xs: Vec<Cross> = []
+            for pts in g.contours {
+                let n = pts.len() / 2
+                for i in 0..n {
+                    let j = if i + 1 == n { 0 } else { i + 1 }
+                    let ay = pts[i * 2 + 1]
+                    let by = pts[j * 2 + 1]
+                    if (ay <= sy) != (by <= sy) {
+                        let ax = pts[i * 2]
+                        let x = ax + (pts[j * 2] - ax) * (sy - ay) / (by - ay)
+                        xs.push(Cross { x: ox + x * size - x0.to_f32(), dir: if by > ay { 1 } else { -1 } })
+                    }
+                }
+            }
+            xs.sort_by({ a, b => if a.x < b.x { .Less } else if a.x > b.x { .Greater } else { .Equal } })
+            let wind: i64 = 0
+            for i in 0..xs.len() {
+                if wind != 0 {
+                    any = true
+                    let a = xs[i - 1].x
+                    let b = xs[i].x
+                    for px in a.to_u64()..=b.to_u64() {
+                        if px < wide {
+                            let l = std.f32.max(a, px.to_f32())
+                            let r = std.f32.min(b, px.to_f32() + 1.0f32)
+                            if r > l { cover[px] = cover[px] + (r - l) / 5.0f32 }
+                        }
+                    }
+                }
+                wind += xs[i].dir
+            }
+        }
+        if any {
+            for i in 0..wide {
+                if cover[i] > 0.0f32 { blend(mut c, x0 + i.to_i64(), y, col, sat(cover[i]) * alpha) }
+            }
+        }
+    }
+}
+
+// Draws text and returns where it ends. Sizes are for a picture 1920 wide.
+fn write(mut c: Canvas, gs: Vec<Glyph>, font: u64, s: str, x: f32, y: f32, size: f32, track: f32, col: V3, alpha: f32) -> f32 {
+    let k = c.w.to_f32() / 1920.0f32
+    let at = x
+    for i in 0..s.len() {
+        let n = font * 95 + s.byte(i).to_u64() - 32
+        if alpha > 0.003f32 { draw_glyph(mut c, gs[n], at * k, y * k, size * k, col, alpha) }
+        at = at + (gs[n].advance + track) * size
+    }
+    at
+}
+
+// The pale room behind everything, brightest at `mid` across.
+fn room(mut c: Canvas, mid: f32) {
+    for y in 0..c.h {
+        for x in 0..c.w {
+            let u = (x.to_f32() / c.w.to_f32() - mid) * 1.5f32
+            let v = y.to_f32() / c.h.to_f32() - 0.42f32
+            let d = 1.0f32 - 0.30f32 * sat(u * u + v * v * 1.2f32)
+            let i = (y * c.w + x) * 3
+            c.px[i] = 0.875f32 * d
+            c.px[i + 1] = 0.835f32 * d
+            c.px[i + 2] = 0.765f32 * d
+        }
+    }
+}
+
+@derive(Copy)
+struct Show { hours: f32, end: f32, clock: f32, yaw: f32, words: f32 }
+
+/// The date this many hours after 12 December 2026, when Blood came out.
+fn date(hours: f32) -> str {
+    let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    let sizes: [u64; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    let day = 12 + (hours / 24.0f32).to_u64()
+    let month: u64 = 11
+    let year: u64 = 2026
+    while true {
+        let size = if month == 1 && year % 4 == 0 { 29 } else { sizes[month] }
+        if day <= size { break }
+        day -= size
+        month += 1
+        if month == 12 {
+            month = 0
+            year += 1
+        }
+    }
+    "$day ${names[month]} $year"
+}
+
+test "dates" {
+    assert date(0.0f32) == "12 December 2026"
+    assert date(465.32f32) == "31 December 2026"
+    assert date(480.0f32) == "1 January 2027"
+    assert date(1896.0f32) == "1 March 2027"
+    assert date(10632.0f32) == "28 February 2028"
+    assert date(10680.0f32) == "1 March 2028"
+}
+
+fn beat(t: f32) -> f32 {
+    // Two thumps, then a rest.
+    let p = t - std.f32.floor(t)
+    let one = ramp(0.0f32, 0.07f32, p) * (1.0f32 - ramp(0.07f32, 0.26f32, p))
+    let two = ramp(0.24f32, 0.31f32, p) * (1.0f32 - ramp(0.31f32, 0.52f32, p))
+    one + two * 0.6f32
+}
+
+fn creature(ps: Vec<Project>, t: Tree, show: Show, e: Eye, w: u64, h: u64) -> Canvas {
+    let c = Canvas { w: w, h: h, px: Vec.filled(w * h * 3, 0.0f32) }
+    room(mut c, 0.5f32)
+    let z: Vec<f32> = Vec.filled(w * h, -1000.0f32)
+    let n = t.nodes.len()
+    let flow: Vec<f32> = Vec.filled(n, 0.0f32)
+    for k in 0..ps.len() {
+        let age = ramp(0.0f32, 7.0f32, show.hours - ps[k].born)
+        if show.hours > ps[k].born { flow[t.tips[k]] = age * (1.0f32 + std.f32.sqrt(ps[k].stars)) }
+    }
+    let i = n - 1
+    while i > 0 {
+        let up = t.nodes[i].up
+        flow[up] = flow[up] + flow[i]
+        i -= 1
+    }
+    let spots: Vec<Spot> = []
+    for q in t.nodes { spots.push(look(e, q.p)) }
+    let thin = 0.0125f32
+    for j in 1..n {
+        if flow[j] > 0.02f32 {
+            let q = t.nodes[j]
+            // The heartbeat runs outward along the vessels.
+            let swell = 1.0f32 + 0.20f32 * beat(show.clock - q.way * 0.045f32)
+            let size = thin * std.f32.pow(flow[j], 0.36f32) * swell
+            // Along one vessel the width changes smoothly; a side branch starts at its own width.
+            let from = if q.up != 0 && flow[q.up] < flow[j] * 1.6f32 { thin * std.f32.pow(flow[q.up], 0.36f32) * swell } else { size }
+            let a = spots[q.up]
+            let b = spots[j]
+            let thick = sat(size / 0.12f32)
+            let col = mix(v3(0.40f32, 0.010f32, 0.022f32), v3(0.68f32, 0.012f32, 0.030f32), thick)
+            let least = w.to_f32() / 3840.0f32 * 0.85f32
+            tube(mut c, mut z, a, b, std.f32.max(least, from * a.k), std.f32.max(least, size * b.k), col, 0.25f32 + 0.6f32 * thick)
+        }
+    }
+    // A cell at the end of each vessel, bigger with more stars.
+    for k in 0..ps.len() {
+        let age = show.hours - ps[k].born
+        if age > 0.0f32 {
+            let s = spots[t.tips[k]]
+            let r = (0.017f32 + 0.0115f32 * std.f32.pow(ps[k].stars, 0.36f32)) * ramp(0.0f32, 9.0f32, age)
+            tube(mut c, mut z, s, s, r * s.k, r * s.k, v3(0.70f32, 0.014f32, 0.034f32), 0.8f32)
+        }
+    }
+    // The heart.
+    let b = 1.0f32 + 0.10f32 * beat(show.clock + 0.06f32)
+    let at = t.nodes[0].p
+    let red = v3(0.66f32, 0.010f32, 0.028f32)
+    for part in [v3(-0.10f32, 0.10f32, 0.12f32), v3(0.16f32, 0.12f32, -0.05f32), v3(0.05f32, -0.12f32, 0.10f32)] {
+        let p = look(e, add(at, mul(part, b)))
+        let q = look(e, add(at, v3(0.13f32, -0.46f32 * b, 0.10f32)))
+        tube(mut c, mut z, p, q, 0.36f32 * b * p.k, 0.13f32 * b * q.k, red, 0.9f32)
+    }
+    c
+}
+
+// Averages blocks of `ss` by `ss` points into one.
+fn shrink(c: Canvas, ss: u64) -> Canvas {
+    let w = c.w / ss
+    let h = c.h / ss
+    let out = Canvas { w: w, h: h, px: Vec.filled(w * h * 3, 0.0f32) }
+    let k = 1.0f32 / (ss * ss).to_f32()
+    for y in 0..c.h {
+        for x in 0..c.w {
+            let i = (y * c.w + x) * 3
+            let o = (y / ss * w + x / ss) * 3
+            for q in 0..3u64 { out.px[o + q] = out.px[o + q] + c.px[i + q] * k }
+        }
+    }
+    out
+}
+
+fn wide(gs: Vec<Glyph>, font: u64, s: str, size: f32, track: f32) -> f32 {
+    let at = 0.0f32
+    for i in 0..s.len() { at = at + (gs[font * 95 + s.byte(i).to_u64() - 32].advance + track) * size }
+    at
+}
+
+fn commas(n: u64) -> str { if n < 1000 { "$n" } else { let r = "${1000 + n % 1000}"; "${n / 1000},${r[1..4]}" } }
+
+fn line(mut c: Canvas, ax: f32, ay: f32, bx: f32, by: f32, col: V3, alpha: f32) {
+    let k = c.w.to_f32() / 1920.0f32
+    let n = (std.f32.max(std.f32.abs(bx - ax), std.f32.abs(by - ay)) * k).to_u64() + 1
+    for i in 0..=n {
+        let s = i.to_f32() / n.to_f32()
+        let x = (ax + (bx - ax) * s) * k
+        let y = (ay + (by - ay) * s) * k
+        // Stops where it touches a vessel.
+        let at = (y.to_u64() * c.w + x.to_u64()) * 3
+        if c.px[at + 1] < c.px[at] * 0.72f32 && c.px[at] > 0.2f32 { return }
+        blend(mut c, x.to_i64(), y.to_i64(), col, alpha)
+        if k > 0.9f32 { blend(mut c, x.to_i64(), y.to_i64() + 1, col, alpha * 0.5f32) }
+    }
+}
+
+const NAMES: [str; 9] = ["AI and agents", "Audio, video and design", "Libraries", "Desktop and mobile apps", "Developer tools", "Web, data and networks", "Systems", "Games", "Learning"]
+// Where each label sits, for a picture 1920 wide.
+const LX: [f32; 9] = [190.0, 90.0, 640.0, 1010.0, 300.0, 1290.0, 1560.0, 1500.0, 1010.0]
+const LY: [f32; 9] = [330.0, 790.0, 280.0, 880.0, 900.0, 790.0, 690.0, 170.0, 300.0]
+
+fn frame(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, show: Show, w: u64, ss: u64) -> Canvas {
+    let h = w * 9 / 16
+    let big = (w * ss).to_f32() / 1920.0f32
+    let pitch = 0.16f32
+    let e = Eye { cy: std.f32.cos(show.yaw), sy: std.f32.sin(show.yaw), cp: std.f32.cos(pitch), sp: std.f32.sin(pitch), k: 99.0f32 * big, ox: 925.0f32 * big, oy: 575.0f32 * big }
+    let c = shrink(creature(ps, t, show, e, w * ss, h * ss), ss)
+    let ink = v3(0.020f32, 0.008f32, 0.010f32)
+    let soft = v3(0.13f32, 0.085f32, 0.075f32)
+    let alive: u64 = 0
+    let counts: Vec<u64> = Vec.filled(9, 0)
+    for p in ps { if p.born < show.hours { alive += 1; counts[p.group] += 1 } }
+    let day = date(std.f32.min(show.hours, show.end))
+    write(mut c, gs, 1, "github.com/conorbronsdon/awesome-blood", 92.0f32, 222.0f32, 24.0f32, 0.0f32, v3(0.13f32, 0.085f32, 0.075f32), 1.0f32)
+    write(mut c, gs, 0, "The Blood ecosystem", 90.0f32, 128.0f32, 66.0f32, -0.02f32, ink, 1.0f32)
+    write(mut c, gs, 1, "${commas(alive)} projects on $day", 92.0f32, 182.0f32, 36.0f32, -0.01f32, v3(0.62f32, 0.008f32, 0.028f32), 1.0f32)
+    let lab = show.words
+    for g in 0..9u64 {
+        let count = "${commas(counts[g])} projects"
+        write(mut c, gs, 1, NAMES[g], LX[g], LY[g], 28.0f32, -0.005f32, ink, lab)
+        write(mut c, gs, 2, count, LX[g], LY[g] + 30.0f32, 22.0f32, 0.0f32, soft, lab)
+        // Points at the middle of the region.
+        let sum = v3(0.0f32, 0.0f32, 0.0f32)
+        let many = 0.0f32
+        for k in 0..ps.len() { if ps[k].group == g && (g != 4 && g != 7 || t.nodes[t.tips[k]].p.z > 0.0f32) { sum = add(sum, t.nodes[t.tips[k]].p); many += 1.0f32 } }
+        if many == 0.0f32 { continue }
+        let s = look(e, mul(sum, 1.0f32 / many))
+        let tx = s.x / big
+        let ty = s.y / big
+        let above = ty > LY[g]
+        let fx = LX[g] + wide(gs, 1, NAMES[g], 28.0f32, -0.005f32) * 0.5f32
+        let fy = if above { LY[g] + 42.0f32 } else { LY[g] - 34.0f32 }
+        line(mut c, fx, fy, tx, ty, ink, lab * 0.7f32)
+    }
+    // The names of the biggest projects, on a pale edge so they read over the vessels.
+    // Labels are spread apart once, for the middle of the last shot, so they don't jump as the whale turns.
+    let still = 0.62f32 - 0.022f32 * 17.3f32
+    let fixed = Eye { cy: std.f32.cos(still), sy: std.f32.sin(still), cp: e.cp, sp: e.sp, k: e.k, ox: e.ox, oy: e.oy }
+    let taken: Vec<Spot> = []
+    for k in 0..ps.len() {
+        if ps[k].stars > 390.0f32 {
+            let s = look(e, t.nodes[t.tips[k]].p)
+            let parts: Vec<str> = []
+            for part in ps[k].name.split("/") { parts.push(part.clone()) }
+            let r = (0.017f32 + 0.0115f32 * std.f32.pow(ps[k].stars, 0.36f32)) * s.k / big
+            let x = s.x / big + r + 5.0f32
+            let y = s.y / big + 6.0f32
+            let f = look(fixed, t.nodes[t.tips[k]].p)
+            let fx = f.x / big + r + 5.0f32
+            let start = f.y / big + 6.0f32
+            let fy = start
+            let span = wide(gs, 1, parts[1], 19.0f32, 0.0f32)
+            for _ in 0..4 {
+                for q in taken { if std.f32.abs(q.y - fy) < 24.0f32 && fx < q.x + q.k + 40.0f32 && q.x < fx + span + 40.0f32 { fy = q.y + 25.0f32 } }
+            }
+            taken.push(Spot { x: fx, y: fy, z: 0.0f32, k: span })
+            y = y + fy - start
+            for q in 0..12u64 {
+                let turn = q.to_f32() * 0.5236f32
+                write(mut c, gs, 1, parts[1], x + 2.6f32 * std.f32.cos(turn), y + 2.6f32 * std.f32.sin(turn), 19.0f32, 0.0f32, v3(0.86f32, 0.82f32, 0.75f32), lab)
+            }
+            write(mut c, gs, 1, parts[1], x, y, 19.0f32, 0.0f32, ink, lab)
+        }
+    }
+    write(mut c, gs, 2, "The heart is the compiler. Each vessel ends in one project, and is thicker the more projects and stars it feeds. Regions are approximate.", 92.0f32, 1012.0f32, 22.0f32, 0.0f32, soft, lab)
+    write(mut c, gs, 2, "Projects mostly in Blood, by creation date, with stars from ${date(show.end)}. Data: Blood Watch, GitHub, ExtraBinoss. Drawn in Blood.", 92.0f32, 1042.0f32, 22.0f32, 0.0f32, soft, lab)
+    c
+}
+
+fn load(text: str) -> Vec<Project> fails { std.Malformed, std.Overflow } {
+    let out: Vec<Project> = []
+    for row in text.lines() {
+        let parts: Vec<str> = []
+        for part in row.split("\t") { parts.push(part.clone()) }
+        out.push(Project { group: std.num.parse_u64(parts[0])?, born: std.num.parse_i64(parts[1])?.to_f32() / 100.0f32, stars: std.num.parse_i64(parts[2])?.to_f32(), name: parts[3].clone() })
+    }
+    out
+}
+
+// ---- PNG
+
+fn be32(mut out: Vec<u8>, v: u64) {
+    out.push((v >> 24 & 255).to_u8())
+    out.push((v >> 16 & 255).to_u8())
+    out.push((v >> 8 & 255).to_u8())
+    out.push((v & 255).to_u8())
+}
+
+fn chunk(mut out: Vec<u8>, name: str, data: [u8]) {
+    be32(mut out, data.len())
+    let from = out.len()
+    out.push_bytes(std.bytes.of_str(name))
+    out.push_bytes(data)
+    let crc = std.hash.crc32(out.view_of()[from..out.len()])
+    be32(mut out, crc.to_u64())
+}
+
+fn png(c: Canvas) -> Vec<u8> {
+    let raw: Vec<u8> = Vec.with_capacity((c.w * 3 + 1) * c.h)
+    for y in 0..c.h {
+        raw.push(0)
+        for i in 0..c.w * 3 {
+            // A grain of noise hides banding in the background.
+            let v = std.f32.pow(sat(c.px[y * c.w * 3 + i]), 0.4545f32) * 255.0f32 + hash(y * 7 + i, 9)
+            raw.push(std.f32.min(255.0f32, v).to_u8())
+        }
+    }
+    let head: Vec<u8> = []
+    be32(mut head, c.w)
+    be32(mut head, c.h)
+    head.push_bytes([8, 2, 0, 0, 0])
+    let out: Vec<u8> = [137, 80, 78, 71, 13, 10, 26, 10]
+    chunk(mut out, "IHDR", head)
+    chunk(mut out, "IDAT", std.compress.deflate.deflate_zlib(raw))
+    chunk(mut out, "IEND", [])
+    out
+}
+
+// The film: 2 seconds of heart, 13 of growth, then a slow look at the whole.
+fn film(f: u64, end: f32) -> Show {
+    let t = f.to_f32() / 30.0f32
+    let g = sat((t - 1.5f32) / 13.0f32)
+    // The first ten days had few projects, so they go by faster. It runs 10 hours past the end so the last vessels finish growing.
+    let hours = if g < 0.18f32 { g / 0.18f32 * 236.0f32 } else { 236.0f32 + (g - 0.18f32) / 0.82f32 * (end - 226.0f32) }
+    Show { hours: hours, end: end, clock: t * 0.95f32, yaw: 0.62f32 - 0.022f32 * t, words: ramp(14.5f32, 15.5f32, t) }
+}
+
+// bloodmap OUT WIDTH SAMPLES FIRST STEP LAST: writes OUT/00000.png and so on, at 30 frames a second.
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let a = std.os.args()
+        let w = std.num.parse_u64(a[1])?
+        let ss = std.num.parse_u64(a[2])?
+        let f = std.num.parse_u64(a[3])?
+        let step = std.num.parse_u64(a[4])?
+        let last = std.num.parse_u64(a[5])?
+        let gs = load_glyphs(std.sys.Fs.read_text("../art/glyphs.txt")?)?
+        // Hours from 12 December 2026 to the snapshot.
+        let end = std.num.parse_i64(std.sys.Fs.read_text("hours.txt")?.trim())?.to_f32() / 100.0f32
+        let ps = load(std.sys.Fs.read_text("projects.txt")?)?
+        let t = vessels(ps)
+        while f <= last {
+            let c = frame(gs, ps, t, film(f, end), w, ss)
+            let name = "${100000 + f}"
+            std.sys.Fs.write("${a[0]}/${name[1..6]}.png", png(c))?
+            f += step
+        }
+    }
+}
