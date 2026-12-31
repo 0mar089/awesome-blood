@@ -42,6 +42,35 @@ def clock():
     return datetime.datetime.now(datetime.timezone.utc)
 
 
+def is_name(value):
+    return isinstance(value, str) and NAME.fullmatch(value) is not None
+
+
+def text_or_empty(value):
+    return value if isinstance(value, str) else ""
+
+
+def projects(repos, now):
+    """The repositories that count, once each. One bad record is skipped, so it can't stop the update."""
+    found = {}
+    for r in repos:
+        try:
+            name, share, stars = r["name"], r["bloodShare"], r["stars"]
+            created = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
+            # The renderer takes a square root of the stars
+            if is_name(name) and name.lower() != "anomalyco/blood" and share >= 0.5 and START <= created <= now and type(stars) is int and 0 <= stars <= 10_000_000:
+                found.setdefault(name.lower(), {"name": name, "stars": stars, "created": created, "description": text_or_empty(r.get("description"))})
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+    return found
+
+
+def catalogued(entries):
+    """The catalog's entries that have a proper name and a category we know."""
+    return {e["repo"].lower(): e for e in entries
+            if isinstance(e, dict) and is_name(e.get("repo")) and text_or_empty(e.get("category")) in CATEGORIES}
+
+
 def words(name, text):
     found = [w for w in re.findall(r"[a-z0-9]+", f"{name.split('/')[1]} {text or ''}".lower()) if w not in COMMON and len(w) > 1]
     return set(found) | {f"{a}_{b}" for a, b in zip(found, found[1:])}
@@ -114,21 +143,17 @@ def main():
         sys.exit(f"the snapshot is dated in the future: {watch['capturedAt']}")
     if not given and clock() - now > datetime.timedelta(days=3):
         sys.exit(f"Blood Watch's data is from {now:%Y-%m-%d}, which is too old")
-    listed = {e["repo"].lower(): e for e in catalog["entries"] if e.get("repo") and e.get("category") in CATEGORIES}
+    found, listed = projects(watch["repos"], now), catalogued(catalog["entries"])
+    if not found or not listed:
+        sys.exit("one of the downloads has no usable projects")
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
-    old, about = load_old(), {r["name"].lower(): r.get("description") for r in watch["repos"]}
-    guess = learn([(words(e["repo"], f"{e.get('description') or ''} {about.get(k) or ''}"), CATEGORIES[e["category"]]) for k, e in sorted(listed.items())])
+    old = load_old()
+    about = {r["name"].lower(): text_or_empty(r.get("description")) for r in watch["repos"] if isinstance(r, dict) and is_name(r.get("name"))}
+    guess = learn([(words(e["repo"], f"{text_or_empty(e.get('description'))} {about.get(k, '')}"), CATEGORIES[e["category"]]) for k, e in sorted(listed.items())])
 
     rows = []
-    for r in watch["repos"]:
-        name, key = r["name"], r["name"].lower()
-        created = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
-        if (r.get("bloodShare") or 0) < 0.5 or not START <= created <= now or key == "anomalyco/blood" or not NAME.fullmatch(name):
-            continue
-        # The renderer takes a square root of this
-        if type(r["stars"]) is not int or not 0 <= r["stars"] <= 10_000_000:
-            continue
+    for key, r in found.items():
         guessed = False
         if key in fixed:
             region = fixed[key]
@@ -138,8 +163,8 @@ def main():
             region = CATEGORIES[listed[key]["category"]]
         else:
             guessed = True
-            region = old[key][0] if key in old else guess(words(name, r.get("description")))
-        rows.append({"name": name, "region": region, "guessed": guessed, "stars": r["stars"], "created": created, "hours": round((created - START).total_seconds() / 36)})
+            region = old[key][0] if key in old else guess(words(r["name"], r["description"]))
+        rows.append({"name": r["name"], "region": region, "guessed": guessed, "stars": r["stars"], "created": r["created"], "hours": round((r["created"] - START).total_seconds() / 36)})
     rows.sort(key=lambda r: (r["hours"], r["name"]))
     if len(rows) < 0.8 * len(old):
         sys.exit(f"only {len(rows)} projects, and there were {len(old)}: the data looks incomplete")

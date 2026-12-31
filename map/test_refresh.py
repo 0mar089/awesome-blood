@@ -35,8 +35,8 @@ class Refresh(unittest.TestCase):
         shutil.copy(HERE / "refresh.py", self.dir)
         (self.dir / "regions.tsv").write_text("repo\tregion\nA/Fixed\tLearning\n", encoding="utf-8")
 
-    def run_it(self, repos, at="2026-12-31T09:00:00Z"):
-        for name, data in ("w.json", {"capturedAt": at, "repos": repos}), ("c.json", CATALOG):
+    def run_it(self, repos, at="2026-12-31T09:00:00Z", catalog=CATALOG):
+        for name, data in ("w.json", {"capturedAt": at, "repos": repos}), ("c.json", catalog):
             (self.dir / name).write_text(json.dumps(data), encoding="utf-8")
         return subprocess.run([sys.executable, "refresh.py", "w.json", "c.json"], cwd=self.dir, capture_output=True, text=True, encoding="utf-8")
 
@@ -87,6 +87,22 @@ class Refresh(unittest.TestCase):
     def test_stars_the_renderer_cannot_draw_are_skipped(self):
         self.run_it([repo("a/huge", 2**63), repo("a/over", 10_000_001), repo("a/negative", -1), repo("a/text", "5"), repo("a/none", None), repo("a/good", 0), repo("a/most", 10_000_000)])
         self.assertEqual([r[3] for r in self.rows()], ["a/good", "a/most"])
+
+    def test_a_bad_record_does_not_stop_the_update(self):
+        good = repo("a/chess", 5)
+        bad = [None, "text", {}, repo(None), repo(7), repo("a/x", created="soon"), repo("a/x", created=None), repo("a/x", created="2026-12-20T00:00:00"), repo("a/x", share="1"), repo("a/x", share=float("nan"))]
+        bad += [{k: v for k, v in good.items() if k != gone} for gone in ("name", "stars", "bloodShare", "createdAt")]
+        listed = [None, "text", {}, {"repo": "broken", "category": "Games"}, {"repo": None, "category": "Games"}, {"repo": 7, "category": "Games"}, {"repo": "a/y"}, {"repo": "a/y", "category": ["Games"]},
+                  {"repo": "a/z", "category": "Games", "description": 7}]
+        result = self.run_it(bad + [good, repo("A/Chess", 9), repo("a/plain", description=None), repo("a/number", description=7)], catalog={"entries": listed + CATALOG["entries"]})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([(r[2], r[3]) for r in self.rows()], [("5", "a/chess"), ("1", "a/number"), ("1", "a/plain")])
+
+    def test_refuses_a_download_with_nothing_usable(self):
+        for repos, catalog in ([repo("a/chess")], {"entries": [{"repo": "broken", "category": "Games"}]}), ([repo("broken")], CATALOG):
+            result = self.run_it(repos, catalog=catalog)
+            self.assertIn("no usable projects", result.stderr)
+            self.assertFalse((self.dir / "projects.txt").exists())
 
     def test_a_download_must_be_recent(self):
         spec = importlib.util.spec_from_file_location("refresh_live", self.dir / "refresh.py")
