@@ -50,16 +50,16 @@ def text_or_empty(value):
     return value if isinstance(value, str) else ""
 
 
-def projects(repos, now):
-    """The repositories that count, once each. One bad record is skipped, so it can't stop the update."""
+def records(repos):
+    """The well-formed repositories, once each. A bad record is skipped, so it can't stop the update."""
     found = {}
     for r in repos:
         try:
             name, share, stars = r["name"], r["bloodShare"], r["stars"]
             created = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
             # The renderer takes a square root of the stars
-            if is_name(name) and name.lower() != "anomalyco/blood" and share >= 0.5 and START <= created <= now and type(stars) is int and 0 <= stars <= 10_000_000:
-                found.setdefault(name.lower(), {"name": name, "stars": stars, "created": created, "description": text_or_empty(r.get("description"))})
+            if is_name(name) and type(share) in (int, float) and 0 <= share <= 1 and type(stars) is int and 0 <= stars <= 10_000_000 and created.tzinfo:
+                found.setdefault(name.lower(), {"name": name, "share": share, "stars": stars, "created": created, "description": text_or_empty(r.get("description"))})
         except (AttributeError, KeyError, TypeError, ValueError):
             continue
     return found
@@ -143,14 +143,14 @@ def main():
         sys.exit(f"the snapshot is dated in the future: {watch['capturedAt']}")
     if not given and clock() - now > datetime.timedelta(days=3):
         sys.exit(f"Blood Watch's data is from {now:%Y-%m-%d}, which is too old")
-    found, listed = projects(watch["repos"], now), catalogued(catalog["entries"])
+    known, listed = records(watch["repos"]), catalogued(catalog["entries"])
+    found = {k: r for k, r in known.items() if r["share"] >= 0.5 and START <= r["created"] <= now and k != "anomalyco/blood"}
     if not found or not listed:
         sys.exit("one of the downloads has no usable projects")
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
     old = load_old()
-    about = {r["name"].lower(): text_or_empty(r.get("description")) for r in watch["repos"] if isinstance(r, dict) and is_name(r.get("name"))}
-    guess = learn([(words(e["repo"], f"{text_or_empty(e.get('description'))} {about.get(k, '')}"), CATEGORIES[e["category"]]) for k, e in sorted(listed.items())])
+    guess = learn([(words(e["repo"], f"{text_or_empty(e.get('description'))} {known[k]['description'] if k in known else ''}"), CATEGORIES[e["category"]]) for k, e in sorted(listed.items())])
 
     rows = []
     for key, r in found.items():

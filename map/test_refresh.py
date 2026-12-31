@@ -90,13 +90,21 @@ class Refresh(unittest.TestCase):
 
     def test_a_bad_record_does_not_stop_the_update(self):
         good = repo("a/chess", 5)
-        bad = [None, "text", {}, repo(None), repo(7), repo("a/x", created="soon"), repo("a/x", created=None), repo("a/x", created="2026-12-20T00:00:00"), repo("a/x", share="1"), repo("a/x", share=float("nan"))]
+        bad = [None, "text", {}, repo(None), repo(7), repo("a/x", created="soon"), repo("a/x", created=None), repo("a/x", created="2026-12-20T00:00:00"), repo("a/x", share="1"), repo("a/x", share=float("nan")), repo("a/x", share=True), repo("a/x", share=2), repo("a/x", share=-1)]
         bad += [{k: v for k, v in good.items() if k != gone} for gone in ("name", "stars", "bloodShare", "createdAt")]
         listed = [None, "text", {}, {"repo": "broken", "category": "Games"}, {"repo": None, "category": "Games"}, {"repo": 7, "category": "Games"}, {"repo": "a/y"}, {"repo": "a/y", "category": ["Games"]},
                   {"repo": "a/z", "category": "Games", "description": 7}]
         result = self.run_it(bad + [good, repo("A/Chess", 9), repo("a/plain", description=None), repo("a/number", description=7)], catalog={"entries": listed + CATALOG["entries"]})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual([(r[2], r[3]) for r in self.rows()], [("5", "a/chess"), ("1", "a/number"), ("1", "a/plain")])
+
+    def test_a_bad_record_does_not_change_a_guess(self):
+        repos = [repo("a/chess", share=0.1, description="rook"), repo("a/json"), repo("a/new", description="rook")]
+        for extra in [], [repo("a/chess", stars=-1, description="nothing")], [repo("a/json", stars=-1, description="rook rook_rook")]:
+            for path in ("projects.txt", "history.tsv"):
+                (self.dir / path).unlink(missing_ok=True)
+            self.run_it(extra + repos + extra)
+            self.assertEqual({r[3]: r[0] for r in self.rows()}, {"a/json": "2", "a/new": "7"})
 
     def test_refuses_a_download_with_nothing_usable(self):
         for repos, catalog in ([repo("a/chess")], {"entries": [{"repo": "broken", "category": "Games"}]}), ([repo("broken")], CATALOG):
