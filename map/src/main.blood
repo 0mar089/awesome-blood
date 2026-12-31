@@ -577,7 +577,7 @@ fn png(c: Canvas) -> Vec<u8> {
 fn film(f: u64, end: f32) -> Show {
     let t = f.to_f32() / 30.0f32
     let g = sat((t - 1.5f32) / 13.0f32)
-    // The first ten days had few projects, so they go by faster.
+    // The first ten days had few projects, so they go by faster. It runs 10 hours past the end so the last vessels finish growing.
     let hours = if g < 0.18f32 { g / 0.18f32 * 236.0f32 } else { 236.0f32 + (g - 0.18f32) / 0.82f32 * (end - 226.0f32) }
     Show { hours: hours, end: end, clock: t * 0.95f32, yaw: 0.62f32 - 0.022f32 * t, words: ramp(14.5f32, 15.5f32, t) }
 }
