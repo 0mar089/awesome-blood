@@ -35,7 +35,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | :-: | --- | --- |
 | ➖ | [bloodshot](https://github.com/anomalyco/bloodshot) | Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound. |
 | ✅ | [bloodyframes](https://github.com/tuancookiez-hub/bloodyframes) | Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows. |
-| 🕰️ | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
+| ➖ | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
 | 🕰️ | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
 | 🔧 | [meshframe](https://github.com/tripplyons/meshframe) | Command-line editor for video and vector animation. |
 | 🔧 | [retina](https://github.com/BenGFly/retina) | GPU path tracer for animated films, using Vulkan. |
@@ -83,7 +83,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🕰️ | [whisper.blood](https://github.com/Heman10x-NGU/whisper.blood) | English speech-to-text with the Whisper models, for Macs with Apple silicon. |
 | ✅ | [tinyasr.blood](https://github.com/mahimairaja/tinyasr.blood) | Speech-to-text with the TinyASR model, for Macs with Apple silicon. |
 | ✅ | [glance](https://github.com/nirtamir2/glance) | Live English and Hebrew captions for whatever a Mac is playing, made on the device. |
-| 🕰️ | [bloodsynth](https://github.com/LordEmonad/bloodsynth) | Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work. |
+| ➖ | [bloodsynth](https://github.com/LordEmonad/bloodsynth) | Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work. |
 | ✅ | [blood-orng](https://github.com/JalopyMusic/blood-orng) | Framework for making VST3 audio plug-ins on Mac, Windows and Linux. |
 | ✅ | [osso](https://github.com/ThatOrJohn/osso) | Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0. |
 | ✅ | [artery](https://github.com/DuoSRX/artery) | Menu bar mixer for Mac that balances game sound against voice chat. |

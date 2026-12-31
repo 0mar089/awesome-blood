@@ -1,7 +1,7 @@
 section	repo	package	status	commit	description
 Video and motion	anomalyco/bloodshot	-	untested	67cda49874a2	Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound.
 Video and motion	tuancookiez-hub/bloodyframes	.	pass	731441ff4bb4	Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows.
-Video and motion	bikinmotion/bloodmotion	app	older	98e849be68ab	Renders HTML, CSS and GSAP animation to video without a browser.
+Video and motion	bikinmotion/bloodmotion	-	untested	-	Renders HTML, CSS and GSAP animation to video without a browser.
 Video and motion	regueiroangel/arteria	engine	older	9fe60a7faea9	Motion graphics from one JSON file, with a layout check for agents.
 Video and motion	tripplyons/meshframe	.	update	aefce9f4bb05	Command-line editor for video and vector animation.
 Video and motion	BenGFly/retina	.	update	7c46f7f9592b	GPU path tracer for animated films, using Vulkan.
@@ -44,7 +44,7 @@ Audio and speech	y0u-0/blood-vad	.	pass	371cc24a2ee0	Detects when someone is spe
 Audio and speech	Heman10x-NGU/whisper.blood	src	older	9d2bb14a1a00	English speech-to-text with the Whisper models, for Macs with Apple silicon.
 Audio and speech	mahimairaja/tinyasr.blood	.	pass	52f06a33a84d	Speech-to-text with the TinyASR model, for Macs with Apple silicon.
 Audio and speech	nirtamir2/glance	.	pass	984790378995	Live English and Hebrew captions for whatever a Mac is playing, made on the device.
-Audio and speech	LordEmonad/bloodsynth	app	older	6c83175283f5	Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.
+Audio and speech	LordEmonad/bloodsynth	-	untested	-	Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work.
 Audio and speech	JalopyMusic/blood-orng	starter	pass	0e4aecc231b9	Framework for making VST3 audio plug-ins on Mac, Windows and Linux.
 Audio and speech	ThatOrJohn/osso	app	pass	dc03656450e2	Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0.
 Audio and speech	DuoSRX/artery	app	pass	69d9e7b375ad	Menu bar mixer for Mac that balances game sound against voice chat.
