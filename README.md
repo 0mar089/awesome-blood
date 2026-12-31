@@ -7,10 +7,10 @@
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
 <!-- checked:start -->
-**Results from 30 December 2026, with Blood 0.0.28 on Linux.**
+**Last full check: 30 December 2026, with Blood 0.0.28 on Linux.** Newer entries were checked when they were added, unless they have a ➖.
 <!-- checked:end -->
 
-A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again and updates this page when a result changes or Blood has a new release. To add yours, star this list and [open a pull request with one line](CONTRIBUTING.md): if it passes the checks, it merges by itself.
+A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again, except those marked ➖, and updates this page when a result changes or Blood has a new release. To add yours, star this list and [open a pull request with one line](CONTRIBUTING.md): if it passes the checks, it merges by itself.
 
 | | Meaning |
 | :-: | --- |
@@ -35,7 +35,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | :-: | --- | --- |
 | ➖ | [bloodshot](https://github.com/anomalyco/bloodshot) | Film studio in code from the makers of Blood: 3D, 2D motion, editing and sound. |
 | ✅ | [bloodyframes](https://github.com/tuancookiez-hub/bloodyframes) | Videos from code, with captions, footage, sound and transparent export. Built mainly for Windows. |
-| 🕰️ | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
+| ➖ | [bloodmotion](https://github.com/bikinmotion/bloodmotion) | Renders HTML, CSS and GSAP animation to video without a browser. |
 | 🕰️ | [arteria](https://github.com/regueiroangel/arteria) | Motion graphics from one JSON file, with a layout check for agents. |
 | 🔧 | [meshframe](https://github.com/tripplyons/meshframe) | Command-line editor for video and vector animation. |
 | 🔧 | [retina](https://github.com/BenGFly/retina) | GPU path tracer for animated films, using Vulkan. |
@@ -58,6 +58,11 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [raylib-blood](https://github.com/spinualexandru/raylib-blood) | The raylib game library for Linux desktops, over its C backend. |
 | ✅ | [systole](https://github.com/gensprite-org/systole) | Small 2D and 3D game engine for coding agents, with scenes in JSON. Experimental. |
 | 🔧 | [serum](https://github.com/NovusEdge/serum) | Looping shaders for Blood's shader package, with labelled controls. |
+| 🕰️ | [smear](https://github.com/alecharmon/smear) | Media toolkit for Linux and macOS that takes FFmpeg's arguments and hands FFmpeg what it can't do itself. |
+| 🔧 | [bloodframes](https://github.com/withabdul/bloodframes) | Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files. |
+| ➖ | [scar](https://github.com/OxFrancesco/scar) | Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion. |
+| 🕰️ | [vessel](https://github.com/mubarakmarafa/vessel) | Node-based motion graphics editor for Macs with Apple silicon that can react to audio. |
+| ✅ | [blood-drop](https://github.com/eSaadster/blood-drop) | Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound. |
 
 ## Audio and speech
 
@@ -73,6 +78,16 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [blood-audio-metadata](https://github.com/milesegan/blood-audio-metadata) | Reads and writes tags in MP3, FLAC, WAV, MP4 and other audio files, ported from the Rust library lofty. |
 | 🔧 | [aorta](https://github.com/yuki-uchida/aorta) | Parts for a voice agent: WebRTC, audio processing, turn-taking and a visual builder. |
 | 🕰️ | [ytlines](https://github.com/danjdewhurst/ytlines) | Prints the transcript of a YouTube video from its ID, without an API key. |
+| 🔧 | [snipsilence](https://github.com/FireS0ldier/snipsilence) | Cuts the pauses from speech recordings and videos, and sets their loudness. Can write a cut list for an editor instead. |
+| ✅ | [blood-vad](https://github.com/y0u-0/blood-vad) | Detects when someone is speaking, in browsers and on servers, with the Silero model. |
+| 🕰️ | [whisper.blood](https://github.com/Heman10x-NGU/whisper.blood) | English speech-to-text with the Whisper models, for Macs with Apple silicon. |
+| ✅ | [tinyasr.blood](https://github.com/mahimairaja/tinyasr.blood) | Speech-to-text with the TinyASR model, for Macs with Apple silicon. |
+| ✅ | [glance](https://github.com/nirtamir2/glance) | Live English and Hebrew captions for whatever a Mac is playing, made on the device. |
+| ➖ | [bloodsynth](https://github.com/LordEmonad/bloodsynth) | Sound design studio for Macs with Apple silicon that turns a written brief into sound you can edit. Early work. |
+| ✅ | [blood-orng](https://github.com/JalopyMusic/blood-orng) | Framework for making VST3 audio plug-ins on Mac, Windows and Linux. |
+| ✅ | [osso](https://github.com/ThatOrJohn/osso) | Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0. |
+| ✅ | [artery](https://github.com/DuoSRX/artery) | Menu bar mixer for Mac that balances game sound against voice chat. |
+| ✅ | [bloodym](https://github.com/gusquadri/bloodym) | Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface. |
 
 ## Agents and browsers
 
@@ -95,6 +110,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [blood-phone](https://github.com/lusor-ai/blood-phone) | Command line and MCP server for controlling mobile phones. |
 | ✅ | [chat-title](https://github.com/letstri/chat-title) | Tiny model that names a chat from its first message, on the CPU and without a network. |
 | ✅ | [blood-mcp](https://github.com/jamesward/blood-mcp) | Server and client library for the Model Context Protocol. Early, like Blood itself. |
+| ✅ | [llama.blood](https://github.com/Heman10x-NGU/llama.blood) | Runs language models on your own machine with Apple Metal or NVIDIA CUDA, after llama.cpp. |
 
 ## Porting and developer tools
 
