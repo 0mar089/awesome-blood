@@ -480,6 +480,7 @@ fn frame(gs: Vec<Glyph>, ps: Vec<Project>, t: Tree, show: Show, w: u64, ss: u64)
         let sum = v3(0.0f32, 0.0f32, 0.0f32)
         let many = 0.0f32
         for k in 0..ps.len() { if ps[k].group == g && (g != 4 && g != 7 || t.nodes[t.tips[k]].p.z > 0.0f32) { sum = add(sum, t.nodes[t.tips[k]].p); many += 1.0f32 } }
+        if many == 0.0f32 { continue }
         let s = look(e, mul(sum, 1.0f32 / many))
         let tx = s.x / big
         let ty = s.y / big

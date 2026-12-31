@@ -40,7 +40,7 @@ class Refresh(unittest.TestCase):
 
     def test_what_counts(self):
         result = self.run_it([repo("a/half", share=0.5), repo("a/less", share=0.49), repo("a/none", share=None), repo("Anomalyco/Blood"),
-                              repo("a/early", created="2026-12-11T23:59:59Z"), repo("a/first", created="2026-12-12T00:00:00Z")])
+                              repo("a/early", created="2026-12-11T23:59:59Z"), repo("a/later", created="2026-12-31T09:00:01Z"), repo("a/first", created="2026-12-12T00:00:00Z")])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual([(r[1], r[3]) for r in self.rows()], [("0", "a/first"), ("19200", "a/half")])
         self.assertEqual((self.dir / "hours.txt").read_text(), "46500\n")
@@ -79,8 +79,8 @@ class Refresh(unittest.TestCase):
         self.assertIn("| Games | +4 |", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
 
     def test_stars_the_renderer_cannot_draw_are_skipped(self):
-        self.run_it([repo("a/huge", 2**63), repo("a/negative", -1), repo("a/text", "5"), repo("a/none", None), repo("a/good", 0)])
-        self.assertEqual([r[3] for r in self.rows()], ["a/good"])
+        self.run_it([repo("a/huge", 2**63), repo("a/over", 10_000_001), repo("a/negative", -1), repo("a/text", "5"), repo("a/none", None), repo("a/good", 0), repo("a/most", 10_000_000)])
+        self.assertEqual([r[3] for r in self.rows()], ["a/good", "a/most"])
 
     def test_refuses_a_bad_download_a_second_run_and_older_data(self):
         self.run_it([repo(f"a/p{i}") for i in range(10)])

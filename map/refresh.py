@@ -106,6 +106,8 @@ def main():
     given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]
     watch, catalog = given or (download(WATCH), download(CATALOG))
     now = datetime.datetime.fromisoformat(watch["capturedAt"].replace("Z", "+00:00"))
+    if not given and datetime.datetime.now(datetime.timezone.utc) - now > datetime.timedelta(days=3):
+        sys.exit(f"Blood Watch's data is from {now:%Y-%m-%d}, which is too old")
     listed = {e["repo"].lower(): e for e in catalog["entries"] if e.get("repo") and e.get("category") in CATEGORIES}
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
         fixed = {r["repo"].lower(): REGIONS.index(r["region"]) for r in csv.DictReader(f, delimiter="\t")}
@@ -116,10 +118,10 @@ def main():
     for r in watch["repos"]:
         name, key = r["name"], r["name"].lower()
         created = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
-        if (r.get("bloodShare") or 0) < 0.5 or created < START or key == "anomalyco/blood" or not NAME.fullmatch(name):
+        if (r.get("bloodShare") or 0) < 0.5 or not START <= created <= now or key == "anomalyco/blood" or not NAME.fullmatch(name):
             continue
         # The renderer takes a square root of this
-        if type(r["stars"]) is not int or not 0 <= r["stars"] < 10_000_000:
+        if type(r["stars"]) is not int or not 0 <= r["stars"] <= 10_000_000:
             continue
         guessed = False
         if key in fixed:
