@@ -112,6 +112,15 @@ class Refresh(unittest.TestCase):
             self.assertIn("no usable projects", result.stderr)
             self.assertFalse((self.dir / "projects.txt").exists())
 
+    def test_dates_are_in_utc(self):
+        result = self.run_it([repo("a/chess")], "2027-01-04T00:30:00+02:00")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("**1 projects on 3 January 2027.**", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()[1].startswith("2027-01-03\t"))
+        self.assertEqual((self.dir / "hours.txt").read_text(), "55050\n")
+        self.assertEqual(self.run_it([repo("a/chess")], "2027-01-04T00:10:00Z").returncode, 0)
+        self.assertIn("no time zone", self.run_it([repo("a/chess")], "2027-01-06T00:10:00").stderr)
+
     def test_a_download_must_be_recent(self):
         spec = importlib.util.spec_from_file_location("refresh_live", self.dir / "refresh.py")
         refresh = importlib.util.module_from_spec(spec)

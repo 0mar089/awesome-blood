@@ -139,6 +139,9 @@ def main():
     given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]
     watch, catalog = given or (download(WATCH), download(CATALOG))
     now = datetime.datetime.fromisoformat(watch["capturedAt"].replace("Z", "+00:00"))
+    if not now.tzinfo:
+        sys.exit(f"the snapshot's time has no time zone: {watch['capturedAt']}")
+    now = now.astimezone(datetime.timezone.utc)
     if not given and now - clock() > datetime.timedelta(hours=1):
         sys.exit(f"the snapshot is dated in the future: {watch['capturedAt']}")
     if not given and clock() - now > datetime.timedelta(days=3):
