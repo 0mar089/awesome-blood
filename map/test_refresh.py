@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Tests for refresh.py: which projects count, how they get a region, and what the page may contain."""
+import contextlib
+import datetime
+import importlib.util
+import io
 import json
 import shutil
 import subprocess
@@ -7,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 
@@ -50,8 +55,9 @@ class Refresh(unittest.TestCase):
         self.assertIn("The region of 1 of these projects is a guess", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
         self.assertEqual({r[3]: r[0] for r in self.rows()}, {"a/json": "2", "a/new": "7", "a/fixed": "8", "b/awesome-blood": "8"})
         # A guess stays, even when the description changes
-        self.run_it([repo("a/json"), repo("a/new", description="json parser library"), repo("a/fixed"), repo("b/awesome-blood")], "2027-01-04T09:00:00Z")
-        self.assertEqual({r[3]: r[0] for r in self.rows()}["a/new"], "7")
+        again = self.run_it([repo("a/json"), repo("a/new", 8, description="json parser library"), repo("a/fixed"), repo("b/awesome-blood")], "2027-01-04T09:00:00Z")
+        self.assertEqual(again.returncode, 0, again.stderr)
+        self.assertEqual({r[3]: (r[0], r[2]) for r in self.rows()}["a/new"], ("7", "8"))
 
     def test_unsafe_names_and_text_stay_out(self):
         bad = ["a/b](http://x)", "a/b\tc", "a/b\n# c", "a|b/c", "a/<b>", "no-slash"]
@@ -81,6 +87,26 @@ class Refresh(unittest.TestCase):
     def test_stars_the_renderer_cannot_draw_are_skipped(self):
         self.run_it([repo("a/huge", 2**63), repo("a/over", 10_000_001), repo("a/negative", -1), repo("a/text", "5"), repo("a/none", None), repo("a/good", 0), repo("a/most", 10_000_000)])
         self.assertEqual([r[3] for r in self.rows()], ["a/good", "a/most"])
+
+    def test_a_download_can_be_three_days_old(self):
+        spec = importlib.util.spec_from_file_location("refresh_live", self.dir / "refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        watch = {"capturedAt": "2026-12-31T09:00:00Z", "repos": [repo("a/chess")]}
+        captured = datetime.datetime(2026, 12, 31, 9, tzinfo=datetime.timezone.utc)
+        limit = captured + datetime.timedelta(days=3)
+
+        def run_at(now):
+            with mock.patch.object(refresh, "download", side_effect=lambda url: watch if url == refresh.WATCH else CATALOG), \
+                 mock.patch.object(refresh, "clock", return_value=now), mock.patch.object(sys, "argv", ["refresh.py"]), \
+                 contextlib.redirect_stdout(io.StringIO()):
+                refresh.main()
+
+        with self.assertRaisesRegex(SystemExit, "too old"):
+            run_at(limit + datetime.timedelta(seconds=1))
+        self.assertFalse((self.dir / "projects.txt").exists())
+        run_at(limit)
+        self.assertEqual([r[3] for r in self.rows()], ["a/chess"])
 
     def test_refuses_a_bad_download_a_second_run_and_older_data(self):
         self.run_it([repo(f"a/p{i}") for i in range(10)])

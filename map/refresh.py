@@ -38,6 +38,10 @@ def download(url):
     return json.loads(data)
 
 
+def clock():
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
 def words(name, text):
     found = [w for w in re.findall(r"[a-z0-9]+", f"{name.split('/')[1]} {text or ''}".lower()) if w not in COMMON and len(w) > 1]
     return set(found) | {f"{a}_{b}" for a, b in zip(found, found[1:])}
@@ -106,7 +110,7 @@ def main():
     given = [json.loads(Path(p).read_text(encoding="utf-8")) for p in sys.argv[1:]]
     watch, catalog = given or (download(WATCH), download(CATALOG))
     now = datetime.datetime.fromisoformat(watch["capturedAt"].replace("Z", "+00:00"))
-    if not given and datetime.datetime.now(datetime.timezone.utc) - now > datetime.timedelta(days=3):
+    if not given and clock() - now > datetime.timedelta(days=3):
         sys.exit(f"Blood Watch's data is from {now:%Y-%m-%d}, which is too old")
     listed = {e["repo"].lower(): e for e in catalog["entries"] if e.get("repo") and e.get("category") in CATEGORIES}
     with (HERE / "regions.tsv").open(encoding="utf-8", newline="") as f:
