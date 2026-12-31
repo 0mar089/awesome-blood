@@ -131,6 +131,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bloody-tsc](https://github.com/smolcars/bloody-tsc) | Experimental port of the TypeScript 7 compiler. |
 | ✅ | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
 | ✅ | [slice](https://github.com/Artemis-Development-Group/slice) | Rewrite of Soong, the Android build system, that writes Ninja build files. |
+| ✅ | [tfscan-blood](https://github.com/shramanb113/tfscan-blood) | Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network. |
 
 ## Libraries and apps
 
