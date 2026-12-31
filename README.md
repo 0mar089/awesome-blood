@@ -1,6 +1,6 @@
 # Awesome Blood
 
-![awesome blood, with the second word in glossy, dripping red](art/cover.png)
+![Awesome Blood, with the second word made of blood cells and dripping](art/social-preview.png)
 
 **Projects written in [Blood](https://github.com/anomalyco/blood), each tried on the current compiler.**
 

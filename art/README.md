@@ -1,8 +1,10 @@
 # The pictures
 
-Two Blood programs draw most of the pictures for this list, and a Python script draws the link preview. The Blood programs use only Blood's standard library, and work out the 3D shapes, the lighting, the lettering and the PNG files themselves.
+Two Blood programs draw most of the pictures for this list, and a Python script draws the cover. The Blood programs use only Blood's standard library, and work out the 3D shapes, the lighting, the lettering and the PNG files themselves.
 
-## The cover
+## The glossy lettering
+
+The first cover, no longer used on the front page.
 
 ![awesome blood, with the second word in glossy, dripping red](cover.png)
 
@@ -15,18 +17,18 @@ blood build src/cover.blood -o cover
 
 The number is the width. Use `social` in place of `banner` for a 2:1 version.
 
-## The link preview
+## The cover and link preview
 
 ![Awesome Blood, with the second word made of blood cells and dripping](social-preview.png)
 
-The picture that shows when someone shares a link to this repository. [social_preview.py](social_preview.py) draws it in Python, with cells and lighting that follow the Blood program below. From this folder:
+The picture at the top of the list, and the one that shows when someone shares a link to it. [social_preview.py](social_preview.py) draws it in Python, with cells and lighting that follow the Blood program below. From this folder:
 
 ```sh
 pip install numpy pillow scipy
 python3 social_preview.py social-preview.png
 ```
 
-GitHub doesn't read it from here: after a change, upload it under Settings, Social preview.
+The list picks up a new version by itself, but the link preview doesn't: upload it under Settings, Social preview.
 
 ## The blood cells
 
