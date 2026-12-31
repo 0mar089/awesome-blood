@@ -31,6 +31,6 @@ ffmpeg -framerate 30 -i frames/%05d.png -c:v libx264 -crf 17 -pix_fmt yuv420p bl
 python3 refresh.py
 ```
 
-It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. A project that isn't in the catalog gets a region from its name and description. In a test on projects whose region we knew, 68% of those guesses were right.
+It downloads [Blood Watch](https://blood-watch.kit-langton.workers.dev), which finds the projects, and the [ExtraBinoss catalog](https://github.com/ExtraBinoss/awesome-blood), which sorts many of them. A project that isn't in the catalog gets a region from its name and description. In a test on projects from the catalog, 60% of guesses matched it.
 
 Is your project in the wrong place? Add a line to [regions.tsv](regions.tsv) and open a pull request.

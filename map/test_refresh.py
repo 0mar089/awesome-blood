@@ -47,6 +47,7 @@ class Refresh(unittest.TestCase):
 
     def test_regions(self):
         self.run_it([repo("a/json"), repo("a/new", description="a chess game"), repo("a/fixed", description="game"), repo("b/awesome-blood")])
+        self.assertIn("The region of 1 of these projects is a guess", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
         self.assertEqual({r[3]: r[0] for r in self.rows()}, {"a/json": "2", "a/new": "7", "a/fixed": "8", "b/awesome-blood": "8"})
         # A guess stays, even when the description changes
         self.run_it([repo("a/json"), repo("a/new", description="json parser library"), repo("a/fixed"), repo("b/awesome-blood")], "2027-01-04T09:00:00Z")
@@ -65,14 +66,26 @@ class Refresh(unittest.TestCase):
         self.assertIn("**3 projects on 4 January 2027.**", page)
         self.assertIn("| Games | 2 | +1 |", page)
         self.assertIn("| Libraries | 1 | +0 |", page)
+        self.assertIn("| Region | Projects | Change since 2026-12-31 |", page)
+        self.assertIn("| Learning | 0 | +0 |", page)
         self.assertIn("## Most new stars since 2026-12-31\n\n| Project | Region | New stars |\n| --- | --- | ---: |\n| [chess](https://github.com/a/chess) | Games | +20 |\n\n", page)
         self.assertIn("Projects created in the last 7 days: 1.", page)
         self.assertEqual(len((self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()), 3)
 
-    def test_refuses_a_bad_download_and_a_second_run(self):
+    def test_a_renamed_letter_case_is_the_same_project(self):
+        self.run_it([repo("a/New", 5, description="a chess game")])
+        self.run_it([repo("A/new", 9, description="json parser library")], "2027-01-04T09:00:00Z")
+        self.assertEqual([(r[0], r[3]) for r in self.rows()], [("7", "A/new")])
+        self.assertIn("| Games | +4 |", (self.dir / "TRACKER.md").read_text(encoding="utf-8"))
+
+    def test_stars_the_renderer_cannot_draw_are_skipped(self):
+        self.run_it([repo("a/huge", 2**63), repo("a/negative", -1), repo("a/text", "5"), repo("a/none", None), repo("a/good", 0)])
+        self.assertEqual([r[3] for r in self.rows()], ["a/good"])
+
+    def test_refuses_a_bad_download_a_second_run_and_older_data(self):
         self.run_it([repo(f"a/p{i}") for i in range(10)])
         before = (self.dir / "projects.txt").read_bytes()
-        for repos, at in ([repo("a/p1")], "2027-01-04T09:00:00Z"), ([repo(f"a/p{i}") for i in range(10)], "2026-12-31T20:00:00Z"):
+        for repos, at in ([repo("a/p1")], "2027-01-04T09:00:00Z"), ([repo(f"a/p{i}") for i in range(10)], "2026-12-31T20:00:00Z"), ([repo(f"a/p{i}") for i in range(10)], "2026-12-30T09:00:00Z"):
             self.assertNotEqual(self.run_it(repos, at).returncode, 0)
             self.assertEqual((self.dir / "projects.txt").read_bytes(), before)
 

@@ -63,7 +63,7 @@ def load_old():
     if not path.exists():
         return {}
     rows = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines())
-    return {name: (int(region), int(stars)) for region, _, stars, name in rows}
+    return {name.lower(): (int(region), int(stars)) for region, _, stars, name in rows}
 
 
 def link(name):
@@ -82,13 +82,13 @@ def tracker(rows, day, old, before):
     out = [f"# Blood ecosystem tracker\n\n**{len(rows):,} projects on {day.day} {day:%B %Y}.** ",
            "Updated every Monday from public data.\n\n[![The Blood ecosystem drawn as the blood vessels of a whale](map.webp)](README.md)\n\n",
            "Looking for something that builds today? The [main list](../README.md) checks its projects against the current Blood release. This page doesn't.\n\n",
-           "## By region\n\n| Region | Projects |" + (f" New{since} |" if then else "") + "\n| --- | ---: |" + (" ---: |" if then else "") + "\n"]
-    for k in sorted(counts, key=lambda k: -counts[k]):
+           "## By region\n\n| Region | Projects |" + (f" Change{since} |" if then else "") + "\n| --- | ---: |" + (" ---: |" if then else "") + "\n"]
+    for k in sorted(range(len(REGIONS)), key=lambda k: -counts[k]):
         out.append(f"| {REGIONS[k]} | {counts[k]:,} |" + (f" {counts[k] - then.get(k, 0):+,} |" if then else "") + "\n")
-    out.append("\nMost regions are worked out from a project's name and description, and about one in three of those is wrong. "
+    out.append(f"\nThe region of {sum(r['guessed'] for r in rows):,} of these projects is a guess from its name and description. In a test on projects from the ExtraBinoss catalog, 60% of guesses matched it. "
                "To fix one, add a line to [regions.tsv](regions.tsv).\n\n")
     if before:
-        gained = [dict(r, gain=r["stars"] - old[r["name"]][1]) for r in rows if r["name"] in old]
+        gained = [dict(r, gain=r["stars"] - old[r["name"].lower()][1]) for r in rows if r["name"].lower() in old]
         gained = sorted((r for r in gained if r["gain"] > 0), key=lambda r: (-r["gain"], r["name"]))[:15]
         if gained:
             out.append(f"## Most new stars{since}\n\n" + ranking(gained, lambda r: f"+{r['gain']:,}", "New stars") + "\n")
@@ -118,17 +118,20 @@ def main():
         created = datetime.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
         if (r.get("bloodShare") or 0) < 0.5 or created < START or key == "anomalyco/blood" or not NAME.fullmatch(name):
             continue
+        # The renderer takes a square root of this
+        if type(r["stars"]) is not int or not 0 <= r["stars"] < 10_000_000:
+            continue
+        guessed = False
         if key in fixed:
             region = fixed[key]
         elif re.search(r"/awesome[-_]", key):
             region = REGIONS.index("Learning")
         elif key in listed:
             region = CATEGORIES[listed[key]["category"]]
-        elif name in old:
-            region = old[name][0]
         else:
-            region = guess(words(name, r.get("description")))
-        rows.append({"name": name, "region": region, "stars": int(r["stars"]), "created": created, "hours": round((created - START).total_seconds() / 36)})
+            guessed = True
+            region = old[key][0] if key in old else guess(words(name, r.get("description")))
+        rows.append({"name": name, "region": region, "guessed": guessed, "stars": r["stars"], "created": created, "hours": round((created - START).total_seconds() / 36)})
     rows.sort(key=lambda r: (r["hours"], r["name"]))
     if len(rows) < 0.8 * len(old):
         sys.exit(f"only {len(rows)} projects, and there were {len(old)}: the data looks incomplete")
@@ -136,8 +139,8 @@ def main():
     history = HERE / "history.tsv"
     lines = history.read_text(encoding="utf-8").splitlines() if history.exists() else ["\t".join(["date", "projects", *REGIONS])]
     today = f"{now:%Y-%m-%d}"
-    if len(lines) > 1 and lines[-1].split("\t")[0] == today:
-        sys.exit(f"already have a snapshot for {today}")
+    if len(lines) > 1 and today <= lines[-1].split("\t")[0]:
+        sys.exit(f"the data is from {today}, and the last snapshot is from {lines[-1].split(chr(9))[0]}")
     counts = collections.Counter(r["region"] for r in rows)
     before = lines[-1].split("\t") if len(lines) > 1 else None
     (HERE / "TRACKER.md").write_text(tracker(rows, now, old, before), encoding="utf-8", newline="\n")

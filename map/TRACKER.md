@@ -20,7 +20,7 @@ Looking for something that builds today? The [main list](../README.md) checks it
 | Learning | 77 |
 | Systems and hardware | 50 |
 
-Most regions are worked out from a project's name and description, and about one in three of those is wrong. To fix one, add a line to [regions.tsv](regions.tsv).
+The region of 2,331 of these projects is a guess from its name and description. In a test on projects from the ExtraBinoss catalog, 60% of guesses matched it. To fix one, add a line to [regions.tsv](regions.tsv).
 
 ## New this week
 
