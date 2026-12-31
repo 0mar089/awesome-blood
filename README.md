@@ -4,6 +4,10 @@
 
 **Projects written in [Blood](https://github.com/anomalyco/blood), each tried on the current compiler.**
 
+[![The Blood ecosystem drawn as the blood vessels of a humpback whale. Each vessel ends in one project.](map/map.webp)](map/README.md)
+
+**The whole ecosystem, redrawn every Monday.** Each vessel ends in one public project, and the heart is the compiler. See [what's new and growing](map/TRACKER.md).
+
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
 <!-- checked:start -->
@@ -88,6 +92,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [osso](https://github.com/ThatOrJohn/osso) | Music workstation for Macs with Apple silicon, with instruments, effects and a piano roll. GPL-3.0. |
 | ✅ | [artery](https://github.com/DuoSRX/artery) | Menu bar mixer for Mac that balances game sound against voice chat. |
 | ✅ | [bloodym](https://github.com/gusquadri/bloodym) | Unofficial YouTube Music player for Mac and Linux, with its own audio engine and a terminal interface. |
+| ✅ | [drip](https://github.com/kriai/drip) | Hold-to-talk dictation for the Mac that types at the cursor and hears you through the separate blood-stt program. |
 
 ## Agents and browsers
 
@@ -127,6 +132,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [bloody-tsc](https://github.com/smolcars/bloody-tsc) | Experimental port of the TypeScript 7 compiler. |
 | ✅ | [bandage](https://github.com/anveld-dev/bandage) | Linter that finds bugs, dead code and duplicate functions in Blood projects, even ones that don't compile. |
 | ✅ | [slice](https://github.com/Artemis-Development-Group/slice) | Rewrite of Soong, the Android build system, that writes Ninja build files. |
+| ✅ | [tfscan-blood](https://github.com/shramanb113/tfscan-blood) | Scans AWS Terraform with 375 checks ported from checkov, and its capability list keeps it off the network. |
 
 ## Libraries and apps
 
@@ -177,6 +183,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🔧 | [Pulse](https://github.com/SnaetWarre/Pulse) | Small in-memory data store that speaks the Redis protocol. Not for data you can't lose. |
 | ✅ | [discord.blood](https://github.com/infinitytmbots/discord.blood) | Library for writing Discord bots, where each command is a struct. |
 | ✅ | [blood-mssql](https://github.com/culpritsql/blood-mssql) | SQL Server driver with streaming queries, stored procedures and bulk copy over TDS 8.0. |
+| ✅ | [blodo](https://github.com/sogik/blodo) | File explorer written in Blood. |
 
 ## Learning
 
