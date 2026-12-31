@@ -46,6 +46,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | ✅ | [blood-mpv](https://github.com/alex-hjkl/blood-mpv) | Bindings for libmpv: playback, gapless audio queues and video rendering. |
 | ✅ | [h264.blood](https://github.com/rvben/h264.blood) | H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries. |
 | ✅ | [blood-cut-clock](https://github.com/conorbronsdon/blood-cut-clock) | Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.* |
+| ✅ | [blood-video-diff](https://github.com/conorbronsdon/blood-video-diff) | Lists what was cut, added or changed between two versions of a video. Pictures only, and needs FFmpeg. Very early. *By the maintainer of this list.* |
 | ✅ | [angiogram](https://github.com/sithtoast/angiogram) | Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon. |
 | 🕰️ | [bloodamp](https://github.com/sithtoast/bloodamp) | Media player for music in the terminal, and for music and video in a window. |
 | ✅ | [bloodscreen](https://github.com/tuancookiez-hub/bloodscreen) | Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export. |

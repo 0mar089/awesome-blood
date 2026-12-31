@@ -12,6 +12,7 @@ Video and motion	nuggocto/bobine	.	pass	16127984606e	Media player.
 Video and motion	alex-hjkl/blood-mpv	.	pass	60cc5d701e5b	Bindings for libmpv: playback, gapless audio queues and video rendering.
 Video and motion	rvben/h264.blood	.	pass	0bd73ae588e2	H.264 decoder for progressive 8-bit 4:2:0 video, with no native libraries.
 Video and motion	conorbronsdon/blood-cut-clock	.	pass	43155565f739	Checks a video edit plan for misplaced audio samples and split captions. *By the maintainer of this list.*
+Video and motion	conorbronsdon/blood-video-diff	.	pass	4f3506961f30	Lists what was cut, added or changed between two versions of a video. Pictures only, and needs FFmpeg. Very early. *By the maintainer of this list.*
 Video and motion	sithtoast/angiogram	.	pass	81797f7e1d8f	Decodes, deinterlaces and encodes video without FFmpeg. Built mainly for Macs with Apple silicon.
 Video and motion	sithtoast/bloodamp	.	older	48fab3240978	Media player for music in the terminal, and for music and video in a window.
 Video and motion	tuancookiez-hub/bloodscreen	.	pass	c405533b340d	Screen recorder and demo editor for Windows 11, with zooms, captions and MP4 or GIF export.
