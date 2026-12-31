@@ -49,7 +49,7 @@ def checked():
     day = datetime.date.fromisoformat(info["date"])
     if not re.fullmatch(r"\d+\.\d+\.\d+", info["blood"]):
         sys.exit("checked.json: bad Blood version")
-    return f"**Results from {day.day} {day:%B %Y}, with Blood {info['blood']} on Linux.**\n"
+    return f"**Last full check: {day.day} {day:%B %Y}, with Blood {info['blood']} on Linux.** Projects added since then were checked when they were added.\n"
 
 
 def badge(label, message, color):

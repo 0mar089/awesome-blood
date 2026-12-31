@@ -7,7 +7,7 @@
 Blood is a young systems language, still pre-alpha. New releases rename and remove things, so a project that built last week may not build today. Most entries here carry the result of a real compile check, with audio, video and agent tools up front.
 
 <!-- checked:start -->
-**Results from 30 December 2026, with Blood 0.0.28 on Linux.**
+**Last full check: 30 December 2026, with Blood 0.0.28 on Linux.** Projects added since then were checked when they were added.
 <!-- checked:end -->
 
 A [weekly job](https://github.com/conorbronsdon/awesome-blood/actions/workflows/weekly.yml) tries every project again and updates this page when a result changes or Blood has a new release. To add yours, star this list and [open a pull request with one line](CONTRIBUTING.md): if it passes the checks, it merges by itself.
