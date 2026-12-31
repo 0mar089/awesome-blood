@@ -88,7 +88,7 @@ class Refresh(unittest.TestCase):
         self.run_it([repo("a/huge", 2**63), repo("a/over", 10_000_001), repo("a/negative", -1), repo("a/text", "5"), repo("a/none", None), repo("a/good", 0), repo("a/most", 10_000_000)])
         self.assertEqual([r[3] for r in self.rows()], ["a/good", "a/most"])
 
-    def test_a_download_can_be_three_days_old(self):
+    def test_a_download_must_be_recent(self):
         spec = importlib.util.spec_from_file_location("refresh_live", self.dir / "refresh.py")
         refresh = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(refresh)
@@ -104,7 +104,10 @@ class Refresh(unittest.TestCase):
 
         with self.assertRaisesRegex(SystemExit, "too old"):
             run_at(limit + datetime.timedelta(seconds=1))
+        with self.assertRaisesRegex(SystemExit, "in the future"):
+            run_at(captured - datetime.timedelta(hours=1, seconds=1))
         self.assertFalse((self.dir / "projects.txt").exists())
+        self.assertFalse((self.dir / "history.tsv").exists())
         run_at(limit)
         self.assertEqual([r[3] for r in self.rows()], ["a/chess"])
 
