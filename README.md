@@ -60,7 +60,7 @@ New to Blood? Start with the [official repository](https://github.com/anomalyco/
 | 🔧 | [serum](https://github.com/NovusEdge/serum) | Looping shaders for Blood's shader package, with labelled controls. |
 | 🕰️ | [smear](https://github.com/alecharmon/smear) | Media toolkit for Linux and macOS that takes FFmpeg's arguments and hands FFmpeg what it can't do itself. |
 | 🔧 | [bloodframes](https://github.com/withabdul/bloodframes) | Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files. |
-| 🕰️ | [scar](https://github.com/OxFrancesco/scar) | Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion. |
+| ➖ | [scar](https://github.com/OxFrancesco/scar) | Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion. |
 | 🕰️ | [vessel](https://github.com/mubarakmarafa/vessel) | Node-based motion graphics editor for Macs with Apple silicon that can react to audio. |
 | ✅ | [blood-drop](https://github.com/eSaadster/blood-drop) | Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound. |
 

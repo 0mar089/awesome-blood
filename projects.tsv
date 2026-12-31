@@ -26,7 +26,7 @@ Video and motion	gensprite-org/systole	.	pass	621523a81e51	Small 2D and 3D game 
 Video and motion	NovusEdge/serum	.	update	83e8dc17d252	Looping shaders for Blood's shader package, with labelled controls.
 Video and motion	alecharmon/smear	.	older	0f0729894727	Media toolkit for Linux and macOS that takes FFmpeg's arguments and hands FFmpeg what it can't do itself.
 Video and motion	withabdul/bloodframes	.	update	8eec22a34e8d	Turns a film written as one HTML file into video without a browser. Uses FFmpeg to read and write files.
-Video and motion	OxFrancesco/scar	scar	older	7163994cb544	Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.
+Video and motion	OxFrancesco/scar	-	untested	-	Videos from code or one JSON file, after Remotion but unofficial. Was called Blotion.
 Video and motion	mubarakmarafa/vessel	.	older	a597eb00effa	Node-based motion graphics editor for Macs with Apple silicon that can react to audio.
 Video and motion	eSaadster/blood-drop	drop	pass	67f48ccf4a4d	Small framework for drawing a film frame by frame, with lettering, a 3D camera and sound.
 Audio and speech	forktheseguys/blood-stt	.	pass	5c70afacc55d	Runs five speech-to-text model families, Whisper and Parakeet among them, on your own machine. GPL-3.0.
