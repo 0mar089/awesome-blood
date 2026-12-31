@@ -183,7 +183,8 @@ def main():
     lines.append("\t".join(map(str, [today, len(rows), *(counts[k] for k in range(len(REGIONS)))])))
     history.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     (HERE / "projects.txt").write_text("".join(f"{r['region']}\t{r['hours']}\t{r['stars']}\t{r['name']}\n" for r in rows), encoding="utf-8", newline="\n")
-    (HERE / "hours.txt").write_text(f"{round((now - START).total_seconds() / 36)}\n", encoding="utf-8", newline="\n")
+    # Rounded down, so the map can't show the next day
+    (HERE / "hours.txt").write_text(f"{int((now - START).total_seconds() // 36)}\n", encoding="utf-8", newline="\n")
     print(f"{len(rows)} projects on {today}")
 
 

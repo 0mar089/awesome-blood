@@ -119,6 +119,8 @@ class Refresh(unittest.TestCase):
         self.assertTrue((self.dir / "history.tsv").read_text(encoding="utf-8").splitlines()[1].startswith("2027-01-03\t"))
         self.assertEqual((self.dir / "hours.txt").read_text(), "55050\n")
         self.assertEqual(self.run_it([repo("a/chess")], "2027-01-04T00:10:00Z").returncode, 0)
+        self.assertEqual(self.run_it([repo("a/chess")], "2027-01-05T23:59:59Z").returncode, 0)
+        self.assertEqual((self.dir / "hours.txt").read_text(), "59999\n")
         self.assertIn("no time zone", self.run_it([repo("a/chess")], "2027-01-06T00:10:00").stderr)
 
     def test_a_download_must_be_recent(self):
